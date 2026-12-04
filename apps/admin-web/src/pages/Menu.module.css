@@ -1,0 +1,72 @@
+.page { padding: 24px; height: 100%; overflow-y: auto; }
+.header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+.title { font-size: 22px; font-weight: 700; color: var(--text-primary); margin: 0 0 4px; }
+.sub { font-size: 12px; color: var(--text-dim); margin: 0; }
+.addBtn { background: var(--brand); color: #fff; border: none; border-radius: 10px; padding: 10px 18px; font-size: 13px; font-weight: 700; cursor: pointer; transition: opacity .15s; }
+.addBtn:hover { opacity: .85; }
+
+.tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+.tab { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 14px; font-size: 12px; font-weight: 600; color: var(--text-dim); cursor: pointer; transition: all .15s; display: flex; gap: 6px; align-items: center; }
+.tab:hover { border-color: var(--brand); color: var(--text-primary); }
+.tabActive { background: rgba(30,200,176,.1); border-color: var(--brand); color: var(--brand); }
+.tabCount { font-size: 10px; background: var(--bg3); border-radius: 4px; padding: 1px 6px; }
+.search { margin-left: auto; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; color: var(--text-primary); font-size: 13px; outline: none; min-width: 160px; }
+.search:focus { border-color: var(--brand); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 16px; position: relative; transition: border-color .15s; }
+.card:hover { border-color: rgba(30,200,176,.3); }
+.cardUnavailable { opacity: .55; }
+
+.cardTop { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+.emoji { font-size: 28px; }
+.cardMeta { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.catTag { font-size: 9px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; background: rgba(30,200,176,.1); color: var(--brand); padding: 2px 8px; border-radius: 4px; }
+.dietTag { font-size: 9px; font-weight: 600; background: rgba(201,149,108,.1); color: #C9956C; padding: 2px 7px; border-radius: 4px; }
+
+.cardName { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+.cardDesc { font-size: 12px; color: var(--text-dim); line-height: 1.5; margin-bottom: 12px; min-height: 36px; }
+.cardBottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.price { font-size: 16px; font-weight: 700; color: var(--brand); }
+.cardActions { display: flex; gap: 6px; }
+.editBtn { font-size: 11px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); cursor: pointer; }
+.editBtn:hover { border-color: var(--brand); color: var(--brand); }
+.toggleBtn { font-size: 11px; padding: 4px 10px; border-radius: 6px; border: 1px solid; cursor: pointer; font-weight: 700; }
+.toggle86 { background: rgba(220,80,60,.08); border-color: rgba(220,80,60,.4); color: #E06050; }
+.toggle86:hover { background: rgba(220,80,60,.15); }
+.toggleOn { background: rgba(30,200,176,.1); border-color: var(--brand); color: var(--brand); }
+
+.unavailBadge { position: absolute; top: 10px; left: 10px; font-size: 9px; font-weight: 800; letter-spacing: 1px; background: rgba(220,80,60,.15); color: #E06050; padding: 3px 8px; border-radius: 5px; }
+.empty { grid-column: 1/-1; text-align: center; padding: 48px; color: var(--text-dim); }
+
+/* Modal */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; z-index: 999; }
+.modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 24px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; }
+.modalHeader { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.modalTitle { font-size: 17px; font-weight: 700; color: var(--text-primary); margin: 0; }
+.closeBtn { background: none; border: none; color: var(--text-dim); font-size: 18px; cursor: pointer; }
+
+.formGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.field { margin-bottom: 12px; }
+.label { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 6px; }
+.input, .select, .textarea {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+  padding: 9px 12px; color: var(--text-primary); font-size: 13px; outline: none; box-sizing: border-box;
+}
+.input:focus, .select:focus, .textarea:focus { border-color: var(--brand); }
+.textarea { resize: vertical; font-family: inherit; }
+
+.dietRow { display: flex; gap: 6px; flex-wrap: wrap; }
+.dietToggle { font-size: 11px; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); cursor: pointer; }
+.dietActive { background: rgba(30,200,176,.1); border-color: var(--brand); color: var(--brand); }
+
+.switchRow { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+.switch { width: 40px; height: 22px; background: var(--bg3); border: 1px solid var(--border); border-radius: 11px; position: relative; transition: background .2s; cursor: pointer; }
+.switchOn { background: var(--brand); border-color: var(--brand); }
+.switchThumb { width: 16px; height: 16px; background: #fff; border-radius: 50%; position: absolute; top: 2px; left: 2px; transition: transform .2s; }
+.switchOn .switchThumb { transform: translateX(18px); }
+
+.modalActions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+.cancelBtn { background: transparent; border: 1px solid var(--border); color: var(--text-dim); border-radius: 8px; padding: 9px 18px; font-size: 13px; cursor: pointer; }
+.saveBtn { background: var(--brand); color: #fff; border: none; border-radius: 8px; padding: 9px 20px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.saveBtn:disabled { opacity: .5; cursor: not-allowed; }

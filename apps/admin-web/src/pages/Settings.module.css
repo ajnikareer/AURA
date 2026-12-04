@@ -1,0 +1,57 @@
+.page { padding: 24px; overflow-y: auto; height: 100%; }
+.pageHeader { margin-bottom: 24px; }
+.pageHeader h1 { margin-bottom: 4px; }
+.headerSub { font-size: 12px; color: var(--dim); }
+.loading { padding: 40px; text-align: center; color: var(--dim); }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width:900px) { .grid { grid-template-columns: 1fr; } }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+.cardTitle { font-size: 13px; font-weight: 700; margin-bottom: 14px; color: var(--text); }
+
+.label { display: block; font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; margin-top: 12px; }
+.label:first-of-type { margin-top: 0; }
+
+.input { width: 100%; background: var(--bg2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; font-size: 13px; color: var(--text); outline: none; transition: border-color .2s; }
+.input:focus { border-color: var(--teal); }
+
+.logoRow { display: flex; align-items: center; gap: 12px; }
+.logoPreview { height: 36px; object-fit: contain; border-radius: 6px; }
+.uploadBtn { padding: 7px 14px; background: var(--bg2); border: 1px solid var(--border); border-radius: 9px; font-size: 12px; font-weight: 600; color: var(--dim); cursor: pointer; transition: all .2s; }
+.uploadBtn:hover { border-color: var(--teal); color: var(--teal); }
+
+/* Avatar picker */
+.avatarRow { display: flex; gap: 12px; flex-wrap: wrap; }
+.avatarOpt { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+.avatarCircle { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: white; border: 2px solid transparent; transition: all .2s; }
+.avatarSel .avatarCircle { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(30,200,176,.2); }
+.avatarLabel { font-size: 10px; color: var(--dim); }
+.avatarSel .avatarLabel { color: var(--teal); font-weight: 700; }
+
+/* Colors */
+.colorRow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.colorSwatch { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: all .2s; flex-shrink: 0; }
+.swatchSel { border-color: white; transform: scale(1.15); }
+.colorPicker { width: 28px; height: 28px; border: none; border-radius: 50%; cursor: pointer; padding: 0; background: none; }
+
+/* Theme */
+.themeRow { display: flex; gap: 10px; }
+.themeOpt { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 12px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; transition: all .2s; }
+.themeOpt:hover { border-color: var(--dim); }
+.themeSel { border-color: var(--teal); background: rgba(30,200,176,.06); }
+.themeIcon { font-size: 20px; }
+.themeLabel { font-size: 11px; font-weight: 600; color: var(--dim); }
+.themeSel .themeLabel { color: var(--teal); }
+
+/* Mini phone preview */
+.previewLabel { font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--dim); margin: 16px 0 8px; }
+.miniPhone { background: #04080F; border: 1.5px solid #2A3545; border-radius: 18px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 160px; }
+.mpBrand { font-size: 8px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--dim); }
+.mpAvatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: white; }
+.mpText { font-size: 9px; color: var(--dim); text-align: center; line-height: 1.4; }
+.mpChip { font-size: 8px; font-weight: 600; padding: 3px 8px; border-radius: 10px; border: 1px solid; }
+
+.saveRow { margin-top: 24px; display: flex; justify-content: flex-end; }
+.saveBtn { padding: 11px 28px; background: linear-gradient(135deg, var(--teal-d), #0A5040); border: 1px solid var(--teal); border-radius: 11px; color: white; font-size: 13px; font-weight: 700; cursor: pointer; transition: opacity .2s; }
+.saveBtn:hover { opacity: .85; }

@@ -1,0 +1,187 @@
+/* ── App Shell ─────────────────────────────────────── */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: 430px;
+  margin: 0 auto;
+  background: var(--bg);
+  overflow: hidden;
+  position: relative;
+}
+
+/* ── Splash ────────────────────────────────────────── */
+.splash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100dvh;
+  gap: 12px;
+}
+.splashLogo {
+  width: 56px; height: 56px;
+  background: linear-gradient(135deg, var(--teal), #0A8080);
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 800; color: white;
+  animation: fade-in 0.5s ease;
+}
+.splashText { font-size: 20px; font-weight: 700; letter-spacing: 2px; color: var(--dim); }
+
+/* ── Status bar ────────────────────────────────────── */
+.sbar {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  font-size: 10px;
+  color: var(--dim);
+  flex-shrink: 0;
+}
+
+/* ── Hotel brand ───────────────────────────────────── */
+.brand {
+  padding: 6px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.brandLogo { height: 22px; object-fit: contain; }
+.brandName {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 1.2px; text-transform: uppercase;
+  color: var(--dim);
+}
+.roomTag {
+  font-size: 10px; font-weight: 600;
+  color: var(--brand-primary, #1EC8B0);
+  background: rgba(30,200,176,.1);
+  padding: 3px 9px; border-radius: 10px;
+}
+
+/* ── Avatar zone ───────────────────────────────────── */
+.avatarZone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0 6px;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.avatarStatus { font-size: 10px; font-weight: 600; }
+.statusSpeaking { color: var(--brand-primary,  #1EC8B0); }
+.statusListening { color: var(--brand-secondary, #C9956C); }
+.statusDim { color: var(--dim); }
+
+/* ── Transcript ────────────────────────────────────── */
+.transcript {
+  margin: 0 14px;
+  flex-shrink: 0;
+  min-height: 36px;
+  animation: fade-in 0.2s ease;
+}
+.bubble {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 11px 11px 11px 3px;
+  padding: 8px 12px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--dim);
+}
+.bubble em { color: var(--text); font-style: normal; }
+.youLabel { color: var(--brand-secondary, #C9956C); font-weight: 600; }
+.speakDot {
+  color: var(--brand-primary, #1EC8B0);
+  animation: bar-bounce .8s ease-in-out infinite;
+  display: inline-block;
+  margin-left: 5px;
+  font-size: 8px;
+}
+
+/* ── Chips ─────────────────────────────────────────── */
+.chips {
+  display: flex;
+  gap: 6px;
+  padding: 6px 14px;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  white-space: nowrap;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  flex-shrink: 0;
+  cursor: pointer;
+  border: 1px solid;
+  transition: opacity 0.15s;
+}
+.chip:active { opacity: 0.7; }
+.chipPrimary   { background: rgba(30,200,176,.13);   border-color: rgba(30,200,176,.4);   color: var(--teal); }
+.chipSecondary { background: rgba(255,255,255,.04); border-color: var(--border);         color: var(--dim);  }
+.chipGold      { background: rgba(201,149,108,.13);  border-color: rgba(201,149,108,.4);  color: var(--gold); }
+
+/* ── PTT zone ──────────────────────────────────────── */
+.pttZone {
+  padding: 8px 20px 24px;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ── Avatar picker ─────────────────────────────────── */
+.pickerOverlay {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,.6);
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  animation: fade-in 0.2s ease;
+}
+.pickerSheet {
+  width: 100%;
+  background: #080E1A;
+  border: 1px solid var(--border);
+  border-radius: 20px 20px 0 0;
+  padding: 14px 16px 28px;
+  animation: slide-up 0.25s ease;
+}
+.pickerHandle {
+  width: 36px; height: 4px;
+  background: var(--bright);
+  border-radius: 2px;
+  margin: 0 auto 14px;
+}
+.pickerTitle { font-size: 13px; font-weight: 700; text-align: center; margin-bottom: 14px; }
+.pickerGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.pickerItem {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 6px; padding: 10px 8px;
+  border: 1px solid var(--border); border-radius: 12px;
+  cursor: pointer; background: var(--card, #0A1020);
+  transition: border-color 0.2s;
+}
+.pickerItem:hover, .pickerSelected {
+  border-color: var(--brand-primary, #1EC8B0);
+  background: rgba(30,200,176,.06);
+}
+.pickerAvFrame { pointer-events: none; }
+.pickerName { font-size: 11px; font-weight: 600; }
+.pickerConfirm {
+  display: block; width: 100%; padding: 12px;
+  background: linear-gradient(135deg, var(--teal-d,#0E8B7A), #0A5040);
+  border: 1px solid var(--teal);
+  border-radius: 12px; color: white;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer;
+}
+
+@keyframes fade-in  { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes bar-bounce { 0%,100% { transform: scaleY(.4); } 50% { transform: scaleY(1); } }

@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "YOUR_FIREBASE_PROJECT_ID"
+  },
+  "targets": {
+    "YOUR_FIREBASE_PROJECT_ID": {
+      "hosting": {
+        "guest": ["aura-guest"],
+        "admin": ["aura-admin"],
+        "staff": ["aura-staff-web"]
+      }
+    }
+  }
+}

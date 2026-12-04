@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Hotel config (read by guests, write by admins only) ──
+    match /hotels/{hotelId} {
+      allow read: if true;   // guests read branding/config
+      allow write: if request.auth != null
+                   && request.auth.token.hotel_id == hotelId
+                   && request.auth.token.role in ['admin', 'owner'];
+
+      // Menu — guests read, staff write
+      match /menu/{itemId} {
+        allow read: if true;
+        allow write: if request.auth != null && request.auth.token.hotel_id == hotelId;
+      }
+
+      // Orders — guests create, staff read/update
+      match /orders/{orderId} {
+        allow create: if true;   // guest creates via AI
+        allow read, update: if request.auth != null && request.auth.token.hotel_id == hotelId;
+      }
+
+      // Tickets — guests create (via AI backend), staff read/update
+      match /tickets/{ticketId} {
+        allow create: if true;
+        allow read, update: if request.auth != null && request.auth.token.hotel_id == hotelId;
+      }
+
+      // Rooms — staff only
+      match /rooms/{roomId} {
+        allow read, write: if request.auth != null && request.auth.token.hotel_id == hotelId;
+      }
+
+      // Broadcasts — staff only
+      match /broadcasts/{id} {
+        allow read, write: if request.auth != null && request.auth.token.hotel_id == hotelId;
+      }
+
+      // Promotions — staff read, admin write
+      match /promotions/{id} {
+        allow read: if true;
+        allow write: if request.auth != null
+                     && request.auth.token.hotel_id == hotelId
+                     && request.auth.token.role in ['admin', 'owner'];
+      }
+    }
+
+    // ── Staff profiles ──────────────────────────────────────
+    match /staff/{staffId} {
+      allow read, write: if request.auth != null && request.auth.uid == staffId;
+    }
+  }
+}

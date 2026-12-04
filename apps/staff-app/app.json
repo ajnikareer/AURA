@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "AURA Staff",
+    "slug": "aura-staff",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "aura-staff",
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/favicon.png"
+    },
+    "android": {
+      "package": "com.aura.staff",
+      "googleServicesFile": "./google-services.json"
+    },
+    "ios": {
+      "bundleIdentifier": "com.aura.staff",
+      "googleServicesFile": "./GoogleService-Info.plist"
+    },
+    "plugins": [
+      "expo-router",
+      ["expo-notifications", {
+        "icon": "./assets/notification-icon.png",
+        "color": "#1EC8B0"
+      }]
+    ]
+  }
+}

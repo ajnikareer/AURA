@@ -1,0 +1,80 @@
+/* ── AURA Design Tokens ─────────────────────────────── */
+:root {
+  --bg: #04080F;
+  --bg2: #080E18;
+  --bg3: #0E1522;
+  --teal: #1EC8B0;
+  --teal-d: #0E8B7A;
+  --gold: #C9956C;
+  --gold-d: #8A6040;
+  --text: #E8EEF5;
+  --dim: #8898AA;
+  --muted: #3A4A5E;
+  --border: #1A2535;
+  --radius: 16px;
+
+  /* Hotel brand overrides (set dynamically from Firestore) */
+  --brand-primary: var(--teal);
+  --brand-secondary: var(--gold);
+  --brand-name: 'Hotel';
+}
+
+/* ── Reset ──────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root {
+  height: 100%;
+  height: 100dvh; /* dynamic viewport height for mobile */
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+/* ── Scrollbar ──────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ── Typography ─────────────────────────────────────── */
+h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+h2 { font-size: 18px; font-weight: 600; }
+h3 { font-size: 14px; font-weight: 600; }
+
+/* ── Utility ────────────────────────────────────────── */
+.teal { color: var(--teal); }
+.gold { color: var(--gold); }
+.dim  { color: var(--dim); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+/* ── Ring spin animation ────────────────────────────── */
+@keyframes ring-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes ring-pulse {
+  0%, 100% { opacity: 0.5; }
+  50%       { opacity: 1; }
+}
+@keyframes bar-bounce {
+  0%, 100% { transform: scaleY(0.3); opacity: 0.5; }
+  50%       { transform: scaleY(1);   opacity: 1; }
+}
+@keyframes ptt-pulse {
+  0%        { box-shadow: 0 0 0 0 rgba(201,149,108,0.5); }
+  70%       { box-shadow: 0 0 0 12px rgba(201,149,108,0); }
+  100%      { box-shadow: 0 0 0 0 rgba(201,149,108,0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slide-up {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}

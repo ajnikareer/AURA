@@ -1,0 +1,53 @@
+.wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.ringIdle {
+  background: conic-gradient(
+    rgba(30,200,176,0.22) 0deg, rgba(30,200,176,0.22) 20deg,
+    rgba(30,200,176,0.04) 20deg, rgba(30,200,176,0.04) 360deg
+  );
+}
+
+.ringSpeaking {
+  background: conic-gradient(
+    var(--brand-primary,#1EC8B0) 0deg, var(--brand-primary,#1EC8B0) 80deg,
+    rgba(30,200,176,0.1) 80deg, rgba(30,200,176,0.1) 360deg
+  );
+  animation: ring-spin 1.8s linear infinite;
+}
+
+.ringListening {
+  background: conic-gradient(
+    var(--brand-secondary,#C9956C) 0deg, var(--brand-secondary,#C9956C) 170deg,
+    rgba(201,149,108,0.1) 170deg, rgba(201,149,108,0.1) 360deg
+  );
+  animation: ring-spin 3s linear infinite;
+}
+
+@keyframes ring-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.inner {
+  position: relative;
+  z-index: 2;
+}
+
+/* Jaw-drop animation is defined on the SVG element inline */
+@keyframes jaw-drop {
+  0%   { transform: scaleY(0.08); }
+  50%  { transform: scaleY(0.8);  }
+  100% { transform: scaleY(1);    }
+}

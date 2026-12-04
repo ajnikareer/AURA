@@ -1,0 +1,20 @@
+:root {
+  --bg: #04080F; --bg2: #080E18; --bg3: #0E1522;
+  --teal: #1EC8B0; --teal-d: #0E8B7A;
+  --gold: #C9956C; --gold-d: #8A6040;
+  --text: #E8EEF5; --dim: #8898AA; --muted: #3A4A5E;
+  --border: #1A2535; --bright: #2A3A50; --card: #0A1020;
+  --sidebar-w: 220px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #root { height: 100%; background: var(--bg); }
+body { color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1 { font-size: 22px; font-weight: 700; }
+h2 { font-size: 16px; font-weight: 600; }
+h3 { font-size: 13px; font-weight: 600; }
+button { font-family: inherit; cursor: pointer; }
+input, textarea { font-family: inherit; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes spin { to { transform: rotate(360deg); } }

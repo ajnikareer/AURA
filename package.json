@@ -1,0 +1,18 @@
+{
+  "name": "aura-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/guest-pwa",
+    "apps/admin-web",
+    "shared"
+  ],
+  "scripts": {
+    "dev:guest": "cd apps/guest-pwa && npm run dev",
+    "dev:admin": "cd apps/admin-web && npm run dev",
+    "dev:backend": "cd backend && uvicorn main:app --reload --port 8000",
+    "build:guest": "cd apps/guest-pwa && npm run build",
+    "build:admin": "cd apps/admin-web && npm run build"
+  },
+  "description": "AURA — Autonomous AI Resort Concierge & In-Room Hospitality OS"
+}

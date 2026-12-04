@@ -1,0 +1,122 @@
+.zone {
+  flex: 1;
+  padding: 8px 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  animation: fade-in 0.25s ease;
+}
+
+.sectionLabel {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+/* Topic cards */
+.topicCard {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.topicCard:hover { border-color: var(--brand-primary, #1EC8B0); }
+.topicIcon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.topicText { flex: 1; min-width: 0; }
+.topicTitle { font-size: 11px; font-weight: 600; }
+.topicSub   { font-size: 9px;  color: var(--dim); margin-top: 1px; }
+.arrow { color: var(--muted); font-size: 14px; }
+
+/* Menu cards */
+.menuCard {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.menuRow { display: flex; align-items: center; gap: 8px; }
+.menuEmoji { font-size: 20px; flex-shrink: 0; }
+.menuInfo { flex: 1; min-width: 0; }
+.menuName  { font-size: 11px; font-weight: 600; }
+.menuDesc  { font-size: 9px;  color: var(--dim); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menuPrice { font-size: 12px; font-weight: 700; color: var(--gold); flex-shrink: 0; }
+.addBtn {
+  display: block; width: 100%; margin-top: 6px;
+  background: rgba(30,200,176,.1); border: 1px solid rgba(30,200,176,.28);
+  color: var(--teal); font-size: 10px; font-weight: 600;
+  padding: 5px; border-radius: 7px; cursor: pointer;
+  transition: background 0.2s;
+}
+.addBtn:hover { background: rgba(30,200,176,.18); }
+
+/* Order items */
+.orderItem {
+  display: flex; align-items: center; gap: 7px;
+  padding: 6px 9px;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 9px;
+  font-size: 11px;
+  animation: fade-in 0.2s ease;
+}
+.orderEmoji { font-size: 16px; }
+.orderName  { font-size: 11px; font-weight: 500; }
+.orderPrice { font-size: 11px; font-weight: 700; color: var(--gold); margin-left: 6px; }
+.orderTotal {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 7px 9px;
+  background: rgba(30,200,176,.07); border: 1px solid rgba(30,200,176,.2);
+  border-radius: 9px; margin-top: 2px;
+  font-size: 11px; color: var(--dim);
+}
+.totalAmt { font-size: 15px; font-weight: 700; color: var(--teal); }
+
+/* Spa slots */
+.spaSlots { display: flex; flex-wrap: wrap; gap: 7px; }
+.spaSlot {
+  padding: 6px 12px; border-radius: 18px; font-size: 10px; font-weight: 600;
+  background: var(--bg2); border: 1px solid var(--border); color: var(--dim);
+  cursor: pointer; transition: all 0.15s;
+}
+.spaSlot:hover { border-color: var(--teal); color: var(--teal); }
+.booked   { opacity: 0.4; cursor: not-allowed; text-decoration: line-through; }
+.selected { background: rgba(30,200,176,.15); border-color: var(--teal); color: var(--teal); }
+
+/* Order confirmed */
+.confirmedBox {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; padding: 20px 0;
+}
+.confirmedIcon { width: 48px; height: 48px; background: rgba(30,200,176,.15); border: 2px solid var(--teal); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--teal); }
+.confirmedTitle { font-size: 16px; font-weight: 700; }
+.confirmedSub   { font-size: 11px; color: var(--dim); }
+.confirmedId    { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+/* Tracker */
+.tracker { display: flex; align-items: flex-start; gap: 0; }
+.trackStep { display: flex; flex-direction: column; align-items: center; flex: 1; }
+.trackDot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--muted); border: 2px solid var(--border);
+  transition: all 0.3s;
+}
+.trackDot.trackActive { background: var(--teal); border-color: var(--teal); box-shadow: 0 0 6px rgba(30,200,176,.5); }
+.trackLine {
+  width: 100%; height: 2px; background: var(--border); margin-top: -6px; flex: 1;
+  transition: background 0.3s;
+}
+.trackLine.trackActive { background: var(--teal); }
+.trackLabel { font-size: 8px; color: var(--dim); margin-top: 5px; text-align: center; }
+.etaText { font-size: 11px; color: var(--dim); text-align: center; margin-top: 8px; }
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
