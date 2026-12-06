@@ -11,7 +11,7 @@ import { db } from '../lib/firebase'
 import styles from './Menu.module.css'
 
 const HOTEL_ID   = import.meta.env.VITE_HOTEL_ID || 'demo-hotel'
-const CATEGORIES = ['all', 'starters', 'mains', 'desserts', 'beverages']
+const CATEGORIES = ['all', 'starters', 'mains', 'breads', 'desserts', 'beverages']
 const DIETARY    = ['veg', 'vegan', 'jain', 'gluten-free', 'contains-nuts']
 
 const EMPTY_ITEM = {
@@ -188,7 +188,7 @@ export default function Menu() {
               </div>
               <div className={styles.field}>
                 <label className={styles.label}>Emoji</label>
-                <input className={styles.input} value={form.emoji} onChange={e => setForm(f => ({ ...f, emoji: e.target.value }))} placeholder="🍛" maxLength={2} />
+                <input className={styles.input} value={form.emoji} onChange={e => setForm(f => ({ ...f, emoji: e.target.value }))} placeholder="Icon" maxLength={2} />
               </div>
             </div>
 

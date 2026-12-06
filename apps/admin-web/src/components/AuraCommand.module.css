@@ -12,8 +12,8 @@
 .headerLeft { display: flex; align-items: center; gap: 10px; }
 .dot {
   width: 8px; height: 8px; border-radius: 50%;
-  background: var(--teal);
-  box-shadow: 0 0 6px var(--teal);
+  background: var(--primary);
+  box-shadow: 0 0 6px var(--primary);
   animation: pulse 2s ease-in-out infinite;
 }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
@@ -26,7 +26,7 @@
   display: flex; align-items: center; justify-content: center;
   transition: all .2s;
 }
-.clearBtn:hover { border-color: var(--teal); color: var(--teal); }
+.clearBtn:hover { border-color: var(--primary); color: var(--primary); }
 
 .messages {
   flex: 1; overflow-y: auto; padding: 12px 14px;
@@ -36,7 +36,7 @@
 .userMsg { flex-direction: row-reverse; }
 .aiAvatar {
   width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0;
-  background: linear-gradient(135deg, var(--teal-d), #0A5040);
+  background: linear-gradient(135deg, var(--primary-d), var(--primary));
   display: flex; align-items: center; justify-content: center;
   font-size: 11px; font-weight: 700; color: #fff;
 }
@@ -49,13 +49,13 @@
   border-bottom-left-radius: 3px; color: var(--text);
 }
 .userMsg .bubble {
-  background: rgba(30,200,176,.12); border: 1px solid rgba(30,200,176,.25);
+  background: rgba(124,58,237,.12); border: 1px solid rgba(124,58,237,.25);
   border-bottom-right-radius: 3px; color: var(--text);
 }
 .errorBubble { background: rgba(200,60,60,.1); border-color: rgba(200,60,60,.3); }
 .actionTag {
   margin-top: 5px; font-size: 10px; font-weight: 600;
-  color: var(--teal); background: rgba(30,200,176,.08);
+  color: var(--primary); background: rgba(124,58,237,.08);
   padding: 3px 8px; border-radius: 6px; display: inline-block;
 }
 .loadingBubble {
@@ -80,7 +80,7 @@
   font-size: 10px; font-weight: 500; color: var(--dim);
   transition: all .15s; white-space: nowrap;
 }
-.quickBtn:hover { border-color: var(--teal); color: var(--teal); background: rgba(30,200,176,.06); }
+.quickBtn:hover { border-color: var(--primary); color: var(--primary); background: rgba(124,58,237,.06); }
 
 .inputRow {
   display: flex; gap: 8px; padding: 10px 14px 14px;
@@ -92,12 +92,12 @@
   font-size: 12px; color: var(--text); outline: none;
   transition: border-color .2s;
 }
-.input:focus { border-color: var(--teal); }
+.input:focus { border-color: var(--primary); }
 .input::placeholder { color: var(--muted); }
 .sendBtn {
   width: 36px; height: 36px; border-radius: 10px;
-  background: linear-gradient(135deg, var(--teal-d), #0A5040);
-  border: 1px solid var(--teal); color: white; font-size: 13px;
+  background: linear-gradient(135deg, var(--primary-d), var(--primary));
+  border: 1px solid var(--primary); color: white; font-size: 13px;
   display: flex; align-items: center; justify-content: center;
   transition: opacity .2s;
 }

@@ -27,9 +27,18 @@ service cloud.firestore {
         allow read, update: if request.auth != null && request.auth.token.hotel_id == hotelId;
       }
 
-      // Rooms — staff only
+      // Rooms & Room Categories — staff/admin inventory
+      match /room_categories/{catId} {
+        allow read, write: if request.auth != null && request.auth.token.hotel_id == hotelId;
+      }
       match /rooms/{roomId} {
         allow read, write: if request.auth != null && request.auth.token.hotel_id == hotelId;
+
+        // Guest sessions — created by unauthenticated guests on check-in; read by staff
+        match /sessions/{sessionId} {
+          allow create: if true;   // guest creates their session on WelcomeScreen (no auth)
+          allow read, update: if request.auth != null && request.auth.token.hotel_id == hotelId;
+        }
       }
 
       // Broadcasts — staff only
@@ -44,11 +53,50 @@ service cloud.firestore {
                      && request.auth.token.hotel_id == hotelId
                      && request.auth.token.role in ['admin', 'owner'];
       }
+
+      // Security log — backend writes (service account); admin reads from browser
+      match /security_log/{id} {
+        allow read: if request.auth != null && request.auth.token.hotel_id == hotelId;
+        allow write: if false;   // service account bypasses; no browser writes
+      }
+
+      // Latency log — backend writes; admin reads for telemetry dashboard
+      match /latency_log/{id} {
+        allow read: if request.auth != null && request.auth.token.hotel_id == hotelId;
+        allow write: if false;   // service account bypasses
+      }
+
+      // Spa bookings — guests create (via AI); staff read/manage
+      match /spa_bookings/{id} {
+        allow create: if true;
+        allow read, update, delete: if request.auth != null && request.auth.token.hotel_id == hotelId;
+      }
+
+      // Staff alerts — backend writes; staff read on their device
+      match /staff_alerts/{id} {
+        allow read: if request.auth != null && request.auth.token.hotel_id == hotelId;
+        allow create: if false;   // service account only
+        allow update, delete: if request.auth != null && request.auth.token.hotel_id == hotelId;
+      }
+
+      // Staff sub-collection inside hotel (for admin voice tool get_staff_assignments)
+      match /staff/{staffId} {
+        allow read: if request.auth != null && request.auth.token.hotel_id == hotelId;
+        allow update: if request.auth != null && request.auth.token.hotel_id == hotelId;
+        allow create, delete: if request.auth != null
+                              && request.auth.token.hotel_id == hotelId
+                              && request.auth.token.role in ['admin', 'owner'];
+      }
     }
 
-    // ── Staff profiles ──────────────────────────────────────
+    // ── Global staff profiles (for Firebase Auth UID lookup) ──
     match /staff/{staffId} {
       allow read, write: if request.auth != null && request.auth.uid == staffId;
+    }
+
+    // FCM tokens — staff devices write their own token; service account reads for pushes
+    match /fcm_tokens/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
     }
   }
 }

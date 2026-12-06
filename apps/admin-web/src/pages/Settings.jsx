@@ -1,151 +1,199 @@
 /**
- * White-label settings page — hotel branding, avatar, theme.
- * Changes here flow to Guest PWA and Staff App via Firestore real-time.
+ * Settings page — POS / KDS integration.
+ * Hotel branding has moved to Hotel Profile.
+ * Services configuration has moved to Services.
  */
 import React, { useState, useEffect } from 'react'
-import { doc, updateDoc } from 'firebase/firestore'
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage'
-import { db, storage } from '../lib/firebase'
-import { useHotelConfig } from '../hooks/useRealtime'
+import { doc, updateDoc, getDoc } from 'firebase/firestore'
+import { db } from '../lib/firebase'
 import s from './Settings.module.css'
 
 const HOTEL_ID = import.meta.env.VITE_HOTEL_ID || 'demo-hotel'
-const AVATARS   = ['mira', 'priya', 'arjun', 'leela']
-const THEMES    = ['dark', 'light', 'auto']
-const TEAL_PRESETS = ['#1EC8B0','#00BCD4','#26A69A','#00897B','#43A047']
-const GOLD_PRESETS = ['#C9956C','#F9A825','#FF8F00','#E65100','#C62828']
+const BACKEND  = import.meta.env.VITE_BACKEND_API_URL || import.meta.env.VITE_BACKEND_URL || ''
 
-export default function Settings() {
-  const config  = useHotelConfig(HOTEL_ID)
-  const [form, setForm]   = useState(null)
-  const [saved, setSaved] = useState(false)
-  const [uploading, setUploading] = useState(false)
+// ─── POS Integration ──────────────────────────────────────────────────────────
+const POS_PROVIDERS = [
+  { value: 'mock',      label: 'Mock (Demo / No POS)', desc: 'Simulates Petpooja & Square payloads. Use for hackathon demo.' },
+  { value: 'petpooja',  label: 'Petpooja',              desc: '1L+ restaurants in India. Contact support@petpooja.com for sandbox.' },
+  { value: 'square',    label: 'Square',                 desc: 'Open sandbox at developer.squareup.com. Instant credentials.' },
+  { value: 'simphony',  label: 'Oracle Micros Simphony', desc: '5-star hotel standard. Requires OHIP partner program.' },
+  { value: 'posist',    label: 'Posist (Restroworks)',   desc: 'QSR chains in India. Contact developer.posist.com.' },
+]
+
+const POS_FIELDS = {
+  mock:     [],
+  petpooja: [
+    { key: 'app_key',      label: 'App Key',      type: 'text' },
+    { key: 'app_secret',   label: 'App Secret',   type: 'password' },
+    { key: 'access_token', label: 'Access Token', type: 'password' },
+    { key: 'rest_id',      label: 'Restaurant ID', type: 'text' },
+  ],
+  square: [
+    { key: 'access_token', label: 'Access Token',  type: 'password' },
+    { key: 'location_id',  label: 'Location ID',   type: 'text' },
+    { key: 'environment',  label: 'Environment',   type: 'select', options: ['sandbox','production'] },
+  ],
+  simphony: [
+    { key: 'base_url',          label: 'Base URL',          type: 'text' },
+    { key: 'client_id',         label: 'Client ID',         type: 'text' },
+    { key: 'client_secret',     label: 'Client Secret',     type: 'password' },
+    { key: 'property_code',     label: 'Property Code',     type: 'text' },
+    { key: 'revenue_center_id', label: 'Revenue Center ID', type: 'text' },
+  ],
+  posist: [
+    { key: 'api_key',       label: 'API Key',       type: 'password' },
+    { key: 'restaurant_id', label: 'Restaurant ID', type: 'text' },
+    { key: 'base_url',      label: 'Base URL',       type: 'text' },
+  ],
+}
+
+function POSIntegration({ hotelId }) {
+  const [provider, setProvider] = useState('mock')
+  const [creds, setCreds]       = useState({})
+  const [testStatus, setTest]   = useState(null)
+  const [saving, setSaving]     = useState(false)
+  const [saved, setSaved]       = useState(false)
 
   useEffect(() => {
-    if (config && !form) setForm({ ...config })
-  }, [config])
-
-  if (!form) return <div className={s.loading}>Loading settings…</div>
-
-  const set = (key, val) => setForm(f => ({ ...f, [key]: val }))
-
-  const save = async () => {
-    const ref2 = doc(db, 'hotels', HOTEL_ID)
-    await updateDoc(ref2, {
-      hotel_name:   form.hotel_name,
-      avatar_id:    form.avatar_id,
-      avatar_name:  form.avatar_name,
-      brand_color:  form.brand_color,
-      accent_color: form.accent_color,
-      theme:        form.theme,
+    getDoc(doc(db, 'hotels', hotelId)).then(snap => {
+      if (snap.exists()) {
+        const posConfig = snap.data().pos_config || {}
+        setProvider(posConfig.provider || 'mock')
+        setCreds(posConfig)
+      }
     })
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2000)
+  }, [hotelId])
+
+  const setField = (key, val) => setCreds(c => ({ ...c, [key]: val }))
+  const selectedProvider = POS_PROVIDERS.find(p => p.value === provider)
+  const fields = POS_FIELDS[provider] || []
+
+  const testConnection = async () => {
+    setTest('testing')
+    try {
+      if (provider === 'mock') {
+        await new Promise(r => setTimeout(r, 600))
+        setTest('ok')
+      } else {
+        const resp = await fetch(`${BACKEND}/api/kds/test-connection`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider, hotel_id: hotelId, config: creds }),
+        })
+        if (!resp.ok) throw new Error('Request failed')
+        const data = await resp.json()
+        setTest((data.ok || data.success) ? 'ok' : 'fail')
+      }
+    } catch { setTest('fail') }
+    setTimeout(() => setTest(null), 4000)
   }
 
-  const uploadLogo = async (e) => {
-    const file = e.target.files[0]
-    if (!file) return
-    setUploading(true)
-    const storageRef = ref(storage, `hotels/${HOTEL_ID}/logo`)
-    await uploadBytes(storageRef, file)
-    const url = await getDownloadURL(storageRef)
-    await updateDoc(doc(db, 'hotels', HOTEL_ID), { logo_url: url })
-    set('logo_url', url)
-    setUploading(false)
+  const savePOS = async () => {
+    setSaving(true)
+    try {
+      await updateDoc(doc(db, 'hotels', hotelId), { pos_config: { provider, ...creds } })
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2000)
+    } catch (err) {
+      console.error('Failed to save POS config:', err)
+    } finally {
+      setSaving(false)
+    }
   }
 
+  const testColor = { ok: '#10B981', fail: '#EF4444', testing: '#F59E0B' }[testStatus]
+  const testLabel = { ok: '✓ Connected', fail: '✗ Failed', testing: 'Testing…' }[testStatus]
+
+  return (
+    <div className={s.card} style={{ gridColumn: '1 / -1' }}>
+      <h2 className={s.cardTitle}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{display:'inline',verticalAlign:'middle',marginRight:6}}><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>POS / KDS Integration</h2>
+      <p className={s.cardSub}>Connect your restaurant POS. Guest AI orders → POS → KDS in real time. Bi-directional 86/OOS updates.</p>
+
+      <label className={s.label}>POS Provider</label>
+      <div className={s.posProviderGrid}>
+        {POS_PROVIDERS.map(p => (
+          <div key={p.value}
+               className={`${s.posCard} ${provider === p.value ? s.posCardSel : ''}`}
+               onClick={() => { setProvider(p.value); setCreds({}) }}>
+            <div className={s.posCardLabel}>{p.label}</div>
+            <div className={s.posCardDesc}>{p.desc}</div>
+          </div>
+        ))}
+      </div>
+
+      {fields.length > 0 && (
+        <div className={s.posFields}>
+          <div className={s.posFieldsTitle}>Credentials — {selectedProvider?.label}</div>
+          <div className={s.posFieldGrid}>
+            {fields.map(f => (
+              <div key={f.key} className={s.posField}>
+                <label className={s.label}>{f.label}</label>
+                {f.type === 'select' ? (
+                  <select className={s.input} value={creds[f.key] || f.options[0]} onChange={e => setField(f.key, e.target.value)}>
+                    {f.options.map(o => <option key={o}>{o}</option>)}
+                  </select>
+                ) : (
+                  <input className={s.input} type={f.type} value={creds[f.key] || ''}
+                         onChange={e => setField(f.key, e.target.value)}
+                         placeholder={`Enter ${f.label}`} autoComplete="off" />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {provider === 'mock' && (
+        <div className={s.mockNotice}>
+          <span className={s.mockBadge}>DEMO MODE</span>
+          Mock POS generates realistic Petpooja &amp; Square payloads locally. The Raw Payload Inspector on the KDS screen will show both formats. No real POS credentials needed.
+        </div>
+      )}
+
+      <div className={s.posActions}>
+        <button className={s.testBtn} onClick={testConnection} disabled={testStatus === 'testing'}>
+          {testStatus === 'testing' ? 'Testing…' : 'Test Connection'}
+        </button>
+        {testStatus && <span className={s.testResult} style={{ color: testColor }}>{testLabel}</span>}
+        <button className={s.saveBtn} onClick={savePOS} disabled={saving} style={{ marginLeft: 'auto' }}>
+          {saved ? '✓ Saved!' : saving ? 'Saving…' : 'Save POS Config'}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ─── Main Settings page ───────────────────────────────────────────────────────
+export default function Settings() {
   return (
     <div className={s.page}>
       <div className={s.pageHeader}>
-        <h1>White-label Settings</h1>
-        <div className={s.headerSub}>Changes apply instantly across Guest PWA, Staff App & Admin UI</div>
+        <h1>Settings</h1>
+        <div className={s.headerSub}>POS and integration configuration</div>
       </div>
 
+      {/* Moved sections notice */}
+      <div className={s.movedNotice}>
+        <div className={s.movedNoticeRow}>
+          <span className={s.movedIcon}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="9" y1="6" x2="10" y2="6"/><line x1="14" y1="6" x2="15" y2="6"/><line x1="9" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="15" y2="10"/><path d="M10 22v-4h4v4"/></svg></span>
+          <div>
+            <div className={s.movedTitle}>Hotel branding has moved</div>
+            <div className={s.movedSub}>Hotel name, logo, colors, tagline, and AI persona are now in <strong>Hotel Profile</strong>.</div>
+          </div>
+        </div>
+        <div className={s.movedNoticeRow}>
+          <span className={s.movedIcon}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></span>
+          <div>
+            <div className={s.movedTitle}>Services configuration has moved</div>
+            <div className={s.movedSub}>WiFi, pool, spa, dining, and custom services are now in <strong>Services</strong>.</div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── POS Integration ─────────────────────────────────── */}
+      <div className={s.sectionLabel} style={{ marginTop: 28 }}>POS &amp; Integrations</div>
       <div className={s.grid}>
-        {/* Hotel info */}
-        <div className={s.card}>
-          <h2 className={s.cardTitle}>Hotel Identity</h2>
-          <label className={s.label}>Hotel Name</label>
-          <input className={s.input} value={form.hotel_name||''} onChange={e => set('hotel_name', e.target.value)} />
-
-          <label className={s.label}>Hotel Logo</label>
-          <div className={s.logoRow}>
-            {form.logo_url && <img src={form.logo_url} alt="logo" className={s.logoPreview} />}
-            <label className={s.uploadBtn}>
-              {uploading ? 'Uploading…' : 'Upload Logo'}
-              <input type="file" accept="image/*" style={{ display:'none' }} onChange={uploadLogo} />
-            </label>
-          </div>
-        </div>
-
-        {/* AI Persona */}
-        <div className={s.card}>
-          <h2 className={s.cardTitle}>AI Concierge Persona</h2>
-          <label className={s.label}>Persona Name (what guests call it)</label>
-          <input className={s.input} value={form.avatar_name||''} onChange={e => set('avatar_name', e.target.value)} placeholder="e.g. Mira, Coral, Veda" />
-
-          <label className={s.label}>Avatar Style</label>
-          <div className={s.avatarRow}>
-            {AVATARS.map(id => (
-              <div key={id} className={`${s.avatarOpt} ${form.avatar_id === id ? s.avatarSel : ''}`}
-                   onClick={() => set('avatar_id', id)}>
-                <div className={s.avatarCircle} style={{ background: id === 'mira' ? '#7C5CBF' : id === 'priya' ? '#1E6A5A' : id === 'arjun' ? '#1A3060' : '#7A5020' }}>
-                  {id[0].toUpperCase()}
-                </div>
-                <div className={s.avatarLabel}>{id.charAt(0).toUpperCase()+id.slice(1)}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Brand colors */}
-        <div className={s.card}>
-          <h2 className={s.cardTitle}>Brand Colors</h2>
-          <label className={s.label}>Primary Color (ring, chips, CTAs)</label>
-          <div className={s.colorRow}>
-            {TEAL_PRESETS.map(c => (
-              <div key={c} className={`${s.colorSwatch} ${form.brand_color === c ? s.swatchSel : ''}`}
-                   style={{ background: c }} onClick={() => set('brand_color', c)} />
-            ))}
-            <input type="color" className={s.colorPicker} value={form.brand_color||'#1EC8B0'} onChange={e => set('brand_color', e.target.value)} />
-          </div>
-
-          <label className={s.label} style={{ marginTop: 14 }}>Accent Color (gold elements, listening ring)</label>
-          <div className={s.colorRow}>
-            {GOLD_PRESETS.map(c => (
-              <div key={c} className={`${s.colorSwatch} ${form.accent_color === c ? s.swatchSel : ''}`}
-                   style={{ background: c }} onClick={() => set('accent_color', c)} />
-            ))}
-            <input type="color" className={s.colorPicker} value={form.accent_color||'#C9956C'} onChange={e => set('accent_color', e.target.value)} />
-          </div>
-        </div>
-
-        {/* Theme */}
-        <div className={s.card}>
-          <h2 className={s.cardTitle}>App Theme</h2>
-          <div className={s.themeRow}>
-            {THEMES.map(t => (
-              <div key={t} className={`${s.themeOpt} ${form.theme === t ? s.themeSel : ''}`} onClick={() => set('theme', t)}>
-                <div className={s.themeIcon}>{t === 'dark' ? '🌙' : t === 'light' ? '☀️' : '⚡'}</div>
-                <div className={s.themeLabel}>{t.charAt(0).toUpperCase()+t.slice(1)}</div>
-              </div>
-            ))}
-          </div>
-
-          {/* Live preview mini-phone */}
-          <div className={s.previewLabel}>Live Preview</div>
-          <div className={s.miniPhone} style={{ '--bp': form.brand_color||'#1EC8B0', '--ba': form.accent_color||'#C9956C' }}>
-            <div className={s.mpBrand}>{form.hotel_name || 'Hotel Name'}</div>
-            <div className={s.mpAvatar} style={{ background: form.brand_color||'#1EC8B0' }}>{(form.avatar_name||'M')[0]}</div>
-            <div className={s.mpText}>Hi! I'm <strong>{form.avatar_name||'Mira'}</strong>. How can I help?</div>
-            <div className={s.mpChip} style={{ borderColor: form.brand_color, color: form.brand_color }}>Room dining</div>
-          </div>
-        </div>
-      </div>
-
-      <div className={s.saveRow}>
-        <button className={s.saveBtn} onClick={save}>{saved ? '✓ Saved!' : 'Save Changes'}</button>
+        <POSIntegration hotelId={HOTEL_ID} />
       </div>
     </div>
   )

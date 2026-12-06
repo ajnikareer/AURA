@@ -7,12 +7,17 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
+      },
       manifest: {
         name: 'AURA Concierge',
         short_name: 'AURA',
         description: 'Your AI-powered hotel concierge',
-        theme_color: '#1EC8B0',
-        background_color: '#04080F',
+        theme_color: '#7C3AED',
+        background_color: '#EDE9FE',
         display: 'standalone',
         orientation: 'portrait',
         icons: [

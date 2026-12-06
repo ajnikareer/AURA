@@ -1,0 +1,292 @@
+/* ── Rooms Inventory Page ───────────────────────────── */
+.page { padding: 24px; overflow-y: auto; height: 100%; }
+
+/* Header */
+.pageHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.title { font-size: 16px; font-weight: 800; color: var(--text); }
+.subtitle { font-size: 11px; color: var(--dim); margin-top: 2px; }
+
+/* Stats pills */
+.statsRow { display: flex; gap: 8px; align-items: center; }
+.statPill {
+  font-size: 10px; font-weight: 600; padding: 3px 10px;
+  border-radius: 10px; background: rgba(124,58,237,.08);
+  color: var(--primary); border: 1px solid rgba(124,58,237,.2);
+}
+
+/* ── 3 Top Action Buttons ── */
+.actionRow {
+  display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;
+}
+
+/* ── Category List ── */
+.catList { display: flex; flex-direction: column; gap: 10px; }
+
+/* Category Section */
+.catSection {
+  background: var(--bg2);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-glass, var(--border));
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.catHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background .12s;
+}
+.catHeader:hover { background: rgba(124,58,237,.04); }
+
+.catChevron {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  color: var(--dim);
+  transition: transform .2s;
+}
+
+.catInfo { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+.catName {
+  font-size: 13px; font-weight: 700; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.catCount {
+  font-size: 9px; font-weight: 700; padding: 2px 7px;
+  border-radius: 8px; background: rgba(124,58,237,.1);
+  color: var(--primary); white-space: nowrap; flex-shrink: 0;
+}
+
+.catTags {
+  display: flex; gap: 4px; flex-wrap: wrap;
+  margin-left: auto; margin-right: 8px;
+}
+
+.featureTag {
+  font-size: 9px; font-weight: 600; padding: 2px 7px;
+  border-radius: 6px; background: rgba(124,58,237,.06);
+  color: var(--primary); border: 1px solid rgba(124,58,237,.15);
+  white-space: nowrap;
+}
+
+.rateLabel {
+  font-size: 10px; font-weight: 700; color: var(--gold, #B45309);
+  white-space: nowrap; flex-shrink: 0; margin-right: 4px;
+}
+
+/* Category Body (expanded) */
+.catBody {
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.catDesc {
+  font-size: 11px; color: var(--dim); line-height: 1.6;
+  margin: 10px 0 8px; padding: 0;
+}
+
+.noRooms {
+  font-size: 11px; color: var(--muted); text-align: center;
+  padding: 16px 0;
+}
+
+/* Room Table */
+.roomTable { display: flex; flex-direction: column; gap: 0; margin-top: 6px; }
+
+.roomTableHead {
+  display: grid;
+  grid-template-columns: 100px 80px 1fr;
+  gap: 8px;
+  padding: 6px 8px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.roomActionsHead { text-align: right; }
+
+.roomRow {
+  display: grid;
+  grid-template-columns: 100px 80px 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 8px;
+  border-radius: 8px;
+  transition: background .1s;
+}
+.roomRow:hover { background: rgba(124,58,237,.04); }
+
+.roomNum { font-size: 12px; font-weight: 700; color: var(--text); }
+.roomFloor { font-size: 11px; color: var(--dim); }
+
+.roomActions {
+  display: flex; gap: 4px; justify-content: flex-end;
+}
+
+/* Icon button */
+.iconBtn {
+  background: rgba(124,58,237,.06);
+  border: 1px solid rgba(124,58,237,.15);
+  border-radius: 6px;
+  padding: 4px 7px;
+  cursor: pointer;
+  color: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  transition: background .12s;
+}
+.iconBtn:hover { background: rgba(124,58,237,.14); }
+
+.iconBtnDanger { color: #E06050; background: rgba(220,80,60,.06); border-color: rgba(220,80,60,.15); }
+.iconBtnDanger:hover { background: rgba(220,80,60,.14); }
+
+/* Empty state */
+.emptyState {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 10px; padding: 60px 20px;
+  color: var(--muted);
+}
+.emptyText { font-size: 12px; text-align: center; max-width: 300px; }
+
+/* ── Overlay + Modals ── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100; padding: 20px;
+}
+
+.panel {
+  background: var(--bg2);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glass, var(--border));
+  border-radius: 16px;
+  padding: 22px 24px 24px;
+  width: 100%; max-width: 440px;
+  display: flex; flex-direction: column; gap: 14px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.3);
+}
+
+.panelHeader {
+  display: flex; align-items: center;
+  justify-content: space-between; margin-bottom: 2px;
+}
+
+.closeBtn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 5px 7px;
+  color: var(--dim);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.closeBtn:hover { background: var(--bright); }
+
+/* QR Modal */
+.qrModal {
+  background: var(--bg2);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glass, var(--border));
+  border-radius: 16px;
+  padding: 22px 24px 24px;
+  width: 100%; max-width: 340px;
+  display: flex; flex-direction: column; gap: 14px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.3);
+}
+.qrCenter {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 8px; padding: 10px 0;
+}
+.qrImg {
+  width: 250px; height: 250px; border-radius: 10px;
+  border: 1px solid var(--border); background: #fff; padding: 8px;
+}
+.qrRoomNum { font-size: 22px; font-weight: 800; color: var(--text); }
+.qrHotel   { font-size: 11px; color: var(--dim); }
+.qrTagline { font-size: 10px; color: var(--muted); }
+
+/* ── Forms ── */
+.formField { display: flex; flex-direction: column; gap: 5px; }
+
+.formRow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.label { font-size: 10px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .3px; }
+.required { color: #E06050; }
+.hint { font-size: 10px; color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; }
+
+.input, .select, .textarea {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--text);
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color .15s;
+  width: 100%;
+}
+.textarea { resize: vertical; min-height: 60px; }
+.input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
+.input:disabled { opacity: .5; cursor: not-allowed; }
+
+.tagPreview { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+
+/* ── Buttons ── */
+.panelActions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+
+.btnPrimary {
+  padding: 8px 16px; border-radius: 9px; border: none;
+  font-size: 12px; font-weight: 600;
+  background: linear-gradient(135deg, #6D28D9, #9333EA);
+  color: #fff; cursor: pointer; transition: opacity .15s;
+  display: flex; align-items: center; gap: 6px;
+}
+.btnPrimary:hover    { opacity: .88; }
+.btnPrimary:disabled { opacity: .5; cursor: default; }
+
+.btnSecondary {
+  padding: 8px 16px; border-radius: 9px;
+  font-size: 12px; font-weight: 600;
+  background: var(--bg2);
+  border: 1px solid rgba(124,58,237,.25);
+  color: var(--primary); cursor: pointer;
+  transition: background .15s;
+  display: flex; align-items: center; gap: 6px;
+}
+.btnSecondary:hover    { background: rgba(124,58,237,.08); }
+.btnSecondary:disabled { opacity: .5; cursor: default; }
+
+.btnDanger {
+  padding: 8px 16px; border-radius: 9px;
+  font-size: 12px; font-weight: 600;
+  background: rgba(220,80,60,.08);
+  border: 1px solid rgba(220,80,60,.25);
+  color: #E06050; cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+}
+.btnDanger:hover    { background: rgba(220,80,60,.18); }
+.btnDanger:disabled { opacity: .5; cursor: default; }
+
+/* Message banner */
+.msgBanner {
+  font-size: 11px; padding: 8px 12px;
+  background: rgba(124,58,237,.08);
+  border: 1px solid rgba(124,58,237,.2);
+  border-radius: 8px; color: var(--primary);
+}

@@ -1,0 +1,242 @@
+/* ChatWidget — inline chat widgets for the Mira conversation */
+
+/* ── Base widget container ───────────────────────────── */
+.widget {
+  align-self: flex-start;
+  width: calc(100% - 8px);
+  max-width: 340px;
+  background: rgba(255,255,255,0.82);
+  border: 1px solid rgba(124,58,237,0.14);
+  border-radius: 16px;
+  padding: 12px 14px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 4px 18px rgba(124,58,237,0.10);
+  animation: fadeUp .22s ease;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+}
+
+[data-theme="dark"] .widget {
+  background: rgba(30,15,65,0.80);
+  border-color: rgba(167,139,250,0.18);
+  box-shadow: 0 4px 18px rgba(0,0,0,0.30);
+}
+
+.widgetSuccess {
+  border-color: rgba(16,185,129,0.25);
+  background: rgba(240,253,249,0.88);
+}
+[data-theme="dark"] .widgetSuccess {
+  background: rgba(10,40,30,0.80);
+  border-color: rgba(16,185,129,0.25);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+/* ── Widget header row ───────────────────────────────── */
+.widgetHeader {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  color: var(--pp, #7C3AED);
+}
+.widgetTitle {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--pp, #7C3AED);
+  flex: 1;
+}
+
+/* ── Menu widget ─────────────────────────────────────── */
+.menuList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.menuList::-webkit-scrollbar { display: none; }
+
+.menuItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 4px;
+  border-radius: 8px;
+  transition: background .12s;
+}
+.menuItem:hover { background: rgba(124,58,237,0.04); }
+.menuUnavail { opacity: .45; }
+
+.vegDot {
+  width: 10px; height: 10px; border-radius: 2px;
+  border: 1.5px solid currentColor;
+  flex-shrink: 0; margin-top: 3px;
+  display: flex; align-items: center; justify-content: center;
+}
+.vegDotVeg    { color: #16A34A; }
+.vegDotNonVeg { color: #DC2626; }
+.vegDotVeg::after, .vegDotNonVeg::after {
+  content: ''; width: 5px; height: 5px; border-radius: 50%;
+  background: currentColor;
+}
+
+.menuItemInfo { flex: 1; min-width: 0; }
+.menuItemName {
+  font-size: 12px; font-weight: 600;
+  color: var(--text1, #1E1B4B);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.menuItemDesc {
+  font-size: 10px; color: var(--textM, #9CA3AF);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  margin-top: 1px;
+}
+.menuItemPrice {
+  font-size: 12px; font-weight: 700;
+  color: var(--pp, #7C3AED); flex-shrink: 0;
+}
+.unavailBadge {
+  font-size: 9px; font-weight: 700; color: #DC2626;
+  margin-top: 2px; letter-spacing: .04em; text-transform: uppercase;
+}
+
+/* ── Order confirmed ─────────────────────────────────── */
+.orderHeader {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+}
+.orderCheck {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(16,185,129,0.15); color: #10B981;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.orderTitle { font-size: 14px; font-weight: 700; color: var(--text1, #1E1B4B); }
+.orderSub   { font-size: 11px; color: var(--textM, #9CA3AF); margin-top: 1px; }
+
+.flagsRow { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+.dietFlag {
+  font-size: 9px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  background: rgba(16,185,129,0.12); color: #059669;
+  border: 1px solid rgba(16,185,129,0.25); border-radius: 6px; padding: 2px 7px;
+}
+
+.orderItems { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.orderItem  { display: flex; align-items: center; gap: 6px; }
+.orderItemName  { flex: 1; font-size: 12px; color: var(--text2, #4B5563); }
+.orderItemQty   { font-size: 11px; color: var(--textM, #9CA3AF); }
+.orderItemPrice { font-size: 12px; font-weight: 600; color: var(--text1, #1E1B4B); }
+
+.orderTotal {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 7px; border-top: 1px solid rgba(124,58,237,0.10);
+  font-size: 11px; font-weight: 600; color: var(--text2, #4B5563);
+}
+.orderTotalAmt { font-size: 14px; font-weight: 800; color: var(--pp, #7C3AED); }
+
+.assignedBadge {
+  display: flex; align-items: center; gap: 5px;
+  margin-top: 8px; padding: 5px 9px; border-radius: 8px;
+  background: rgba(124,58,237,0.07); color: var(--pp, #7C3AED);
+  font-size: 11px; font-weight: 600;
+}
+
+/* ── Spa slots ───────────────────────────────────────── */
+.spaSlots {
+  display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px;
+}
+.spaSlot {
+  padding: 6px 12px; border-radius: 100px; font-size: 12px; font-weight: 600;
+  cursor: default; position: relative; transition: all .15s;
+}
+.spaAvail {
+  background: rgba(124,58,237,0.08); color: var(--pp, #7C3AED);
+  border: 1px solid rgba(124,58,237,0.25);
+}
+.spaBooked {
+  background: rgba(100,100,100,0.07); color: #9CA3AF;
+  border: 1px solid rgba(100,100,100,0.15); text-decoration: line-through;
+}
+.bookedX { margin-left: 4px; font-size: 10px; }
+.spaHint { font-size: 10px; color: var(--textM, #9CA3AF); font-style: italic; }
+
+/* ── Spa confirmed ───────────────────────────────────── */
+.spaConfirmDetail {
+  display: flex; gap: 14px; margin-top: 2px;
+}
+.spaConfirmRow {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 600; color: var(--text2, #4B5563);
+}
+
+/* ── Ticket widget ───────────────────────────────────── */
+.prioBadge {
+  font-size: 9px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 6px; margin-left: auto;
+}
+.ticketDesc {
+  font-size: 12px; color: var(--text2, #4B5563); line-height: 1.5;
+  margin-bottom: 8px;
+}
+.ticketMeta {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.ticketSla, .ticketAssigned {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600; color: var(--pp, #7C3AED);
+  background: rgba(124,58,237,0.07); border-radius: 7px; padding: 3px 8px;
+}
+
+/* ── Info card ───────────────────────────────────────── */
+.infoText {
+  font-size: 12px; color: var(--text2, #4B5563); line-height: 1.6;
+  margin-bottom: 8px;
+}
+.copyBtn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 9px; cursor: pointer;
+  background: rgba(124,58,237,0.08); border: 1px solid rgba(124,58,237,0.20);
+  color: var(--pp, #7C3AED); font-size: 11px; font-weight: 700;
+  font-family: inherit; transition: all .15s;
+}
+.copyBtn:hover { background: rgba(124,58,237,0.14); }
+
+/* ── Tracking widget ─────────────────────────────────── */
+.etaBadge {
+  font-size: 10px; font-weight: 700;
+  background: rgba(124,58,237,0.08); color: var(--pp, #7C3AED);
+  border-radius: 100px; padding: 2px 8px; margin-left: auto;
+}
+.tracker {
+  display: flex; align-items: flex-start;
+  gap: 0; padding: 4px 0;
+}
+.trackStep {
+  display: flex; flex-direction: column; align-items: center;
+  flex: 1; gap: 4px;
+}
+.trackDot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: rgba(124,58,237,0.15); border: 2px solid rgba(124,58,237,0.20);
+  transition: all .3s; flex-shrink: 0;
+}
+.trackDot.trackDone {
+  background: var(--pp, #7C3AED); border-color: var(--pp, #7C3AED);
+}
+.trackLine {
+  height: 2px; width: 100%; background: rgba(124,58,237,0.12);
+  margin-top: -6px; align-self: flex-start; margin-left: 50%;
+}
+.trackLine.trackDone { background: var(--pp, #7C3AED); }
+.trackLabel {
+  font-size: 9px; font-weight: 600; color: var(--textM, #9CA3AF);
+  text-align: center; letter-spacing: .02em;
+}
+.trackCurrent { color: var(--pp, #7C3AED); }

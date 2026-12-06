@@ -14,15 +14,15 @@
 
 .ringIdle {
   background: conic-gradient(
-    rgba(30,200,176,0.22) 0deg, rgba(30,200,176,0.22) 20deg,
-    rgba(30,200,176,0.04) 20deg, rgba(30,200,176,0.04) 360deg
+    rgba(124,58,237,0.22) 0deg, rgba(124,58,237,0.22) 20deg,
+    rgba(124,58,237,0.04) 20deg, rgba(124,58,237,0.04) 360deg
   );
 }
 
 .ringSpeaking {
   background: conic-gradient(
-    var(--brand-primary,#1EC8B0) 0deg, var(--brand-primary,#1EC8B0) 80deg,
-    rgba(30,200,176,0.1) 80deg, rgba(30,200,176,0.1) 360deg
+    var(--brand-primary,#7C3AED) 0deg, var(--brand-primary,#7C3AED) 80deg,
+    rgba(124,58,237,0.1) 80deg, rgba(124,58,237,0.1) 360deg
   );
   animation: ring-spin 1.8s linear infinite;
 }

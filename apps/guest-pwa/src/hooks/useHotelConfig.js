@@ -11,7 +11,7 @@ const DEFAULT_CONFIG = {
   roomNumber:   '101',
   avatarId:     'mira',
   avatarName:   'Mira',
-  brandColor:   '#1EC8B0',
+  brandColor:   '#7C3AED',
   accentColor:  '#C9956C',
   theme:        'dark',           // dark | light | auto
   logoUrl:      null,

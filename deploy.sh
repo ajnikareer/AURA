@@ -29,6 +29,11 @@ echo ""
 echo -e "${GREEN}✓ Config collected${NC}"
 echo ""
 
+# ── 0b. Patch .firebaserc with real project IDs ────────────
+sed -i "s/YOUR_FIREBASE_PROJECT_ID/${FB_PROJECT}/g" .firebaserc
+echo -e "${GREEN}✓ .firebaserc patched with project: ${FB_PROJECT}${NC}"
+echo ""
+
 # ── 1. Enable required GCP APIs ────────────────────────────
 echo -e "${YELLOW}Step 1 — Enabling GCP APIs...${NC}"
 gcloud config set project "$GCP_PROJECT"
@@ -121,6 +126,24 @@ cd apps/staff-app && npm install --silent && npx expo export --platform web --ou
 echo -e "  ${GREEN}✓ Staff App (web) built${NC}"
 cd ../..
 
+echo "  Building KDS app..."
+# Write KDS env file
+cat > apps/kds/.env.production << KDSENV
+VITE_FIREBASE_API_KEY=${FB_API_KEY}
+VITE_FIREBASE_AUTH_DOMAIN=${FB_PROJECT}.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=${FB_PROJECT}
+VITE_FIREBASE_STORAGE_BUCKET=${FB_PROJECT}.appspot.com
+VITE_FIREBASE_MESSAGING_SENDER_ID=${FB_SENDER_ID}
+VITE_FIREBASE_APP_ID=${FB_APP_ID}
+VITE_HOTEL_ID=demo-hotel
+VITE_BACKEND_URL=${BACKEND_URL}
+VITE_BACKEND_WS_URL=${WS_URL}
+VITE_GEMINI_API_KEY=${GEMINI_KEY}
+KDSENV
+cd apps/kds && npm install --silent && npm run build --silent
+echo -e "  ${GREEN}✓ KDS app built${NC}"
+cd ../..
+
 echo ""
 
 # ── 5. Deploy Firestore rules + indexes ───────────────────
@@ -132,8 +155,12 @@ echo ""
 
 # ── 6. Deploy all three apps to Firebase Hosting ──────────
 echo -e "${YELLOW}Step 6 — Deploying to Firebase Hosting...${NC}"
+firebase target:apply hosting guest aura-guest    --project="$FB_PROJECT"
+firebase target:apply hosting admin aura-admin    --project="$FB_PROJECT"
+firebase target:apply hosting staff aura-staff-web --project="$FB_PROJECT"
+firebase target:apply hosting kds   aura-kds       --project="$FB_PROJECT"
 firebase deploy --only hosting --project="$FB_PROJECT"
-echo -e "${GREEN}✓ All three apps deployed${NC}"
+echo -e "${GREEN}✓ All four apps deployed (guest / admin / staff / kds)${NC}"
 echo ""
 
 # ── 7. Seed demo data ─────────────────────────────────────
@@ -158,6 +185,7 @@ echo -e "  ║  Backend:    ${BACKEND_URL}"
 echo "  ║  Guest PWA:  https://aura-guest.web.app?hotel=demo-hotel&room=304"
 echo "  ║  Admin Web:  https://aura-admin.web.app"
 echo "  ║  Staff App:  https://aura-staff-web.web.app"
+echo "  ║  KDS:        https://aura-kds.web.app?hotel_id=demo-hotel"
 echo "  ║                                                          ║"
 echo "  ║  Demo flow:                                              ║"
 echo "  ║  1. Open Guest PWA — hold PTT — say 'Dal Makhani'        ║"

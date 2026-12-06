@@ -1,20 +1,72 @@
+/* ── AURA Design Tokens — Purple Glassmorphism ───── */
 :root {
-  --bg: #04080F; --bg2: #080E18; --bg3: #0E1522;
-  --teal: #1EC8B0; --teal-d: #0E8B7A;
-  --gold: #C9956C; --gold-d: #8A6040;
-  --text: #E8EEF5; --dim: #8898AA; --muted: #3A4A5E;
-  --border: #1A2535; --bright: #2A3A50; --card: #0A1020;
+  --primary: #7C3AED;
+  --primary-d: #6D28D9;
+  --primary-l: #A78BFA;
+  --primary-subtle: #EDE9FE;
+  --brand: #7C3AED;
+  --teal: #7C3AED;
+  --teal-d: #6D28D9;
+  --gold: #F59E0B;
+  --gold-d: #D97706;
+  --bg: linear-gradient(170deg, #EDE9FE 0%, #DDD6FE 45%, #F3E8FF 100%);
+  --bg-flat: #EDE9FE;
+  --bg2: rgba(255,255,255,0.72);
+  --bg3: rgba(255,255,255,0.5);
+  --card: rgba(255,255,255,0.72);
+  --text: #1E0A3C;
+  --text-primary: #1E0A3C;
+  --dim: #64748B;
+  --text-dim: #64748B;
+  --muted: #94A3B8;
+  --text-muted: #94A3B8;
+  --border: rgba(221,214,254,0.8);
+  --border-glass: rgba(255,255,255,0.88);
+  --bright: #DDD6FE;
+  --success: #10B981;
+  --error: #EF4444;
+  --warning: #F59E0B;
   --sidebar-w: 220px;
 }
+
+/* ── DARK MODE ─────────────────────────────────────── */
+[data-theme="dark"] {
+  --primary: #A78BFA;
+  --primary-d: #7C3AED;
+  --primary-l: #C4B5FD;
+  --primary-subtle: #1E1535;
+  --brand: #A78BFA;
+  --teal: #A78BFA;
+  --teal-d: #7C3AED;
+  --gold: #FBBF24;
+  --gold-d: #D97706;
+  --bg: linear-gradient(170deg, #0D0A1A, #150D2A);
+  --bg-flat: #0D0A1A;
+  --bg2: rgba(20,15,40,0.85);
+  --bg3: rgba(30,22,55,0.7);
+  --card: rgba(20,15,40,0.85);
+  --text: #E8E0FF;
+  --text-primary: #E8E0FF;
+  --dim: #94A3B8;
+  --text-dim: #94A3B8;
+  --muted: #64748B;
+  --text-muted: #64748B;
+  --border: rgba(90,70,140,0.4);
+  --border-glass: rgba(90,70,140,0.3);
+  --bright: #2A1F45;
+  --success: #34D399;
+  --error: #F87171;
+  --warning: #FBBF24;
+}
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body, #root { height: 100%; background: var(--bg); }
+html, body, #root { height: 100%; background: var(--bg-flat); background-image: var(--bg); }
 body { color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-h1 { font-size: 22px; font-weight: 700; }
-h2 { font-size: 16px; font-weight: 600; }
+h1 { font-size: 18px; font-weight: 800; }
+h2 { font-size: 14px; font-weight: 600; }
 h3 { font-size: 13px; font-weight: 600; }
 button { font-family: inherit; cursor: pointer; }
 input, textarea { font-family: inherit; }
 ::-webkit-scrollbar { width: 4px; height: 4px; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+::-webkit-scrollbar-thumb { background: var(--primary-l); border-radius: 2px; }
 @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes spin { to { transform: rotate(360deg); } }

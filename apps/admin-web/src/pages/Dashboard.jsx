@@ -24,7 +24,7 @@ export default function Dashboard() {
     <div className={s.page}>
       <div className={s.pageHeader}>
         <h1>Dashboard</h1>
-        <div className={s.liveTag}>⬤ Live</div>
+        <div className={s.liveTag}><span className={s.liveDot} /> Live</div>
       </div>
 
       {/* ── Stats row ── */}
@@ -62,7 +62,7 @@ export default function Dashboard() {
             {tickets.slice(0, 8).map(t => (
               <TicketRow key={t.id} ticket={t} />
             ))}
-            {tickets.length === 0 && <div className={s.empty}>No open tickets 🎉</div>}
+            {tickets.length === 0 && <div className={s.empty}>No open tickets <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{display:'inline',verticalAlign:'middle'}}><path d="M20 6L9 17l-5-5"/></svg></div>}
           </div>
         </div>
       </div>
@@ -146,7 +146,7 @@ function QRGenerator({ rooms }) {
 function StatCard({ label, value, sub, color }) {
   return (
     <div className={s.statCard}>
-      <div className={s.statVal} style={{ color: color === 'gold' ? 'var(--gold)' : 'var(--teal)' }}>{value}</div>
+      <div className={s.statVal} style={{ color: color === 'gold' ? 'var(--gold)' : 'var(--primary)' }}>{value}</div>
       <div className={s.statLabel}>{label}</div>
       <div className={s.statSub}>{sub}</div>
     </div>
@@ -154,10 +154,18 @@ function StatCard({ label, value, sub, color }) {
 }
 
 function TicketRow({ ticket }) {
-  const icons = { room_dining: '🍽', housekeeping: '🧹', maintenance: '🔧', checkout: '🚪', complaint: '⚠' }
+  const svgProps = { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }
+  const icons = {
+    room_dining:   <svg {...svgProps}><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2"/><line x1="7" y1="2" x2="7" y2="22"/><path d="M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>,
+    housekeeping:  <svg {...svgProps}><path d="M12 2v8"/><path d="M4.93 10.93l2.83 2.83"/><path d="M2 18h20"/><path d="M6 18v4"/><path d="M18 18v4"/></svg>,
+    maintenance:   <svg {...svgProps}><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>,
+    checkout:      <svg {...svgProps}><path d="M2 4v16"/><path d="M2 8h18a2 2 0 012 2v10"/><path d="M2 17h20"/></svg>,
+    complaint:     <svg {...svgProps}><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+  }
+  const defaultIcon = <svg {...svgProps}><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
   return (
     <div className={`${s.ticketRow} ${ticket.priority === 'high' ? s.ticketHigh : ''}`}>
-      <div className={s.ticketIcon}>{icons[ticket.type] || '📋'}</div>
+      <div className={s.ticketIcon}>{icons[ticket.type] || defaultIcon}</div>
       <div className={s.ticketInfo}>
         <div className={s.ticketRoom}>Room {ticket.room_number}</div>
         <div className={s.ticketDesc}>{ticket.description}</div>

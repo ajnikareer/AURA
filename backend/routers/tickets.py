@@ -32,7 +32,9 @@ async def create_ticket(ticket: TicketCreate):
     ref = db.collection('hotels').document(ticket.hotel_id).collection('tickets').document()
     ref.set({
         'room_number': ticket.room_number,
+        'room_id':     ticket.room_number,
         'type':        ticket.type,
+        'issue_type':  ticket.type,
         'description': ticket.description,
         'priority':    ticket.priority,
         'status':      'open',
@@ -43,8 +45,13 @@ async def create_ticket(ticket: TicketCreate):
 
 @router.put('/tickets/{hotel_id}/{ticket_id}')
 async def update_ticket(hotel_id: str, ticket_id: str, status: str, assigned_to: Optional[str] = None):
-    update = {'status': status}
+    ref = db.collection('hotels').document(hotel_id).collection('tickets').document(ticket_id)
+    if not ref.get().exists:
+        raise HTTPException(404, 'Ticket not found')
+    update = {'status': status, 'updated_at': firestore.SERVER_TIMESTAMP}
+    if status in ('resolved', 'closed'):
+        update['resolved_at'] = firestore.SERVER_TIMESTAMP
     if assigned_to:
         update['assigned_to'] = assigned_to
-    db.collection('hotels').document(hotel_id).collection('tickets').document(ticket_id).update(update)
+    ref.update(update)
     return {'success': True}

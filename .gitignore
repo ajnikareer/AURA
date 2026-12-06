@@ -20,3 +20,6 @@ firebase-debug.log
 *.orig.*
 web-build/
 docs/
+.env.production
+*.docx
+AURA_Prototype_Deck.pdf

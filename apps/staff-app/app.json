@@ -7,8 +7,7 @@
     "scheme": "aura-staff",
     "web": {
       "bundler": "metro",
-      "output": "static",
-      "favicon": "./assets/favicon.png"
+      "output": "single"
     },
     "android": {
       "package": "com.aura.staff",
@@ -22,7 +21,7 @@
       "expo-router",
       ["expo-notifications", {
         "icon": "./assets/notification-icon.png",
-        "color": "#1EC8B0"
+        "color": "#7C3AED"
       }]
     ]
   }

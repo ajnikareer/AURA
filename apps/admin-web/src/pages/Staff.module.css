@@ -1,0 +1,150 @@
+.page { padding: 24px; overflow-y: auto; height: 100%; }
+.pageHeader { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.stats { display: flex; gap: 8px; margin-left: auto; }
+.statPill { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 10px; }
+.pillOn  { background: rgba(124,58,237,.12); color: var(--primary); border: 1px solid rgba(124,58,237,.3); }
+.pillOff { background: var(--bg3); color: var(--dim); border: 1px solid var(--border); }
+
+.layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+
+/* Card */
+.card { background: rgba(255,255,255,0.72); border: 1px solid rgba(255,255,255,0.88); border-radius: 14px; padding: 16px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 2px 16px rgba(124,58,237,.06); }
+.cardHeader { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.count { font-size: 11px; color: var(--dim); background: var(--bg2); border: 1px solid var(--border); padding: 2px 8px; border-radius: 10px; }
+
+/* Message */
+.msgBanner { font-size: 12px; padding: 8px 12px; background: rgba(124,58,237,.1); border: 1px solid rgba(124,58,237,.3); border-radius: 8px; color: var(--primary); margin-bottom: 12px; }
+
+/* Staff list */
+.staffList { display: flex; flex-direction: column; gap: 7px; max-height: 500px; overflow-y: auto; }
+.staffRow {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 10px; transition: background .15s;
+}
+.staffRow:hover { background: var(--bg3); }
+
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%; background: var(--primary);
+  color: #fff; font-size: 14px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+
+.staffInfo { flex: 1; min-width: 0; }
+.staffName  { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.staffEmail { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.staffBadges { display: flex; gap: 5px; flex-shrink: 0; flex-wrap: wrap; }
+
+.roleBadge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 8px; text-transform: capitalize; }
+.roleManager    { background: rgba(201,149,108,.15); color: var(--gold); border: 1px solid rgba(201,149,108,.3); }
+.roleSupervisor { background: rgba(138,160,208,.12); color: #8AA0D0;     border: 1px solid rgba(138,160,208,.3); }
+.roleStaff      { background: var(--bg3); color: var(--dim); border: 1px solid var(--border); }
+
+.statusDot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dotOn  { background: var(--primary); box-shadow: 0 0 0 2px rgba(124,58,237,.2); }
+.dotOff { background: var(--border); }
+
+.removeBtn {
+  background: transparent; border: none; color: var(--muted); font-size: 12px;
+  cursor: pointer; padding: 4px 6px; border-radius: 6px; flex-shrink: 0;
+  transition: color .15s, background .15s;
+}
+.removeBtn:hover { color: #E06050; background: rgba(220,80,60,.08); }
+.removeBtn:disabled { opacity: .4; cursor: default; }
+
+/* Auth note */
+.authNote {
+  font-size: 11px; color: var(--muted); background: var(--bg3);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 10px; margin-bottom: 14px; line-height: 1.5;
+}
+
+/* Form */
+.formStack { display: flex; flex-direction: column; gap: 12px; }
+.formRow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.formField { display: flex; flex-direction: column; gap: 5px; }
+.label { font-size: 11px; font-weight: 600; color: var(--dim); }
+.input, .select {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 10px; color: var(--text); font-size: 13px; outline: none;
+  transition: border-color .15s;
+}
+.input:focus, .select:focus { border-color: var(--primary); }
+
+.btnPrimary {
+  padding: 10px 20px; border-radius: 9px; border: none; font-size: 13px; font-weight: 600;
+  background: var(--primary); color: #fff; cursor: pointer; transition: opacity .15s;
+}
+.btnPrimary:hover { opacity: .88; }
+.btnPrimary:disabled { opacity: .5; cursor: default; }
+
+.empty { font-size: 12px; color: var(--muted); text-align: center; padding: 24px; }
+
+/* Creds button (per staff row) */
+.credsBtn {
+  background: rgba(124,58,237,.1); border: 1px solid rgba(124,58,237,.3);
+  color: var(--primary); font-size: 11px; font-weight: 600;
+  cursor: pointer; padding: 4px 9px; border-radius: 7px; flex-shrink: 0;
+  transition: background .15s;
+}
+.credsBtn:hover { background: rgba(124,58,237,.2); }
+
+/* Overlay backdrop */
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; padding: 24px;
+}
+
+/* Credentials modal */
+.credsModal {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 24px; width: 100%; max-width: 380px;
+  display: flex; flex-direction: column; gap: 12px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.35);
+}
+
+.credsHeader {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 14px; font-weight: 700; color: var(--text);
+}
+.closeBtn {
+  background: none; border: none; color: var(--dim); font-size: 14px;
+  cursor: pointer; padding: 2px 6px; border-radius: 6px;
+}
+.closeBtn:hover { background: var(--bg3); }
+
+.credsName {
+  font-size: 16px; font-weight: 700; color: var(--primary);
+}
+.crewHint {
+  font-size: 11px; color: var(--dim); line-height: 1.5;
+}
+
+.credsField {
+  display: flex; flex-direction: column; gap: 3px;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 9px; padding: 10px 12px;
+}
+.credsLabel {
+  font-size: 9px; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+.credsValue {
+  font-size: 14px; font-weight: 600; color: var(--text);
+}
+
+.credsNote {
+  font-size: 11px; color: var(--dim); background: var(--bg3);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 10px; line-height: 1.5;
+}
+
+.copyBtn {
+  background: var(--primary); color: #fff; border: none; border-radius: 9px;
+  padding: 10px 16px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: opacity .15s; text-align: center;
+}
+.copyBtn:hover { opacity: .88; }

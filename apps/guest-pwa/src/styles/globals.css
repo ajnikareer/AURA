@@ -1,22 +1,48 @@
-/* ── AURA Design Tokens ─────────────────────────────── */
+/* ── AURA Design Tokens — Purple Glassmorphism ───────── */
 :root {
-  --bg: #04080F;
-  --bg2: #080E18;
-  --bg3: #0E1522;
-  --teal: #1EC8B0;
-  --teal-d: #0E8B7A;
-  --gold: #C9956C;
-  --gold-d: #8A6040;
-  --text: #E8EEF5;
-  --dim: #8898AA;
-  --muted: #3A4A5E;
-  --border: #1A2535;
-  --radius: 16px;
-
+  /* Surfaces */
+  --bg:     #EDE9FE;
+  --bg2:    rgba(255,255,255,0.72);
+  --bg3:    rgba(237,233,254,0.6);
+  --card:   rgba(255,255,255,0.72);
+  /* Text */
+  --text:   #1E0A3C;
+  --dim:    #64748B;
+  --muted:  #94A3B8;
+  /* Borders */
+  --border: rgba(221,214,254,0.8);
+  --bright: #DDD6FE;
+  /* Brand */
+  --primary:   #7C3AED;
+  --primary-d: #6D28D9;
+  --accent:    #A78BFA;
+  --gold:      #B45309;
+  --gold-d:    #92400E;
+  --radius:    16px;
   /* Hotel brand overrides (set dynamically from Firestore) */
-  --brand-primary: var(--teal);
-  --brand-secondary: var(--gold);
-  --brand-name: 'Hotel';
+  --brand-primary: var(--primary);
+  /* Sheet / overlay backgrounds */
+  --sheet-bg:   rgba(255,255,255,0.88);
+  --overlay-bg: rgba(30,10,60,0.45);
+}
+
+/* ── DARK MODE ───────────────────────────────────────── */
+[data-theme="dark"] {
+  --bg:     #0D0A1A;
+  --bg2:    rgba(20,15,40,0.85);
+  --bg3:    rgba(30,22,55,0.6);
+  --card:   rgba(20,15,40,0.85);
+  --text:   #E8E0FF;
+  --dim:    #9B8EC4;
+  --muted:  #4A3B6E;
+  --border: rgba(90,70,140,0.4);
+  --bright: #3D2B6E;
+  --primary:   #A78BFA;
+  --primary-d: #8B5CF6;
+  --accent:    #C4B5FD;
+  --gold:      #C9956C;
+  --sheet-bg:   rgba(20,15,40,0.95);
+  --overlay-bg: rgba(0,0,0,0.6);
 }
 
 /* ── Reset ──────────────────────────────────────────── */
@@ -24,16 +50,31 @@
 
 html, body, #root {
   height: 100%;
-  height: 100dvh; /* dynamic viewport height for mobile */
+  height: 100dvh;
   overflow: hidden;
 }
 
 body {
-  background: var(--bg);
+  background: linear-gradient(170deg, #EDE9FE 0%, #DDD6FE 45%, #F3E8FF 100%);
   color: var(--text);
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
+}
+[data-theme="dark"] body {
+  background: linear-gradient(170deg, #0D0A1A 0%, #150D2A 100%);
+}
+
+/* ── Desktop: dark surround, app shows as phone card ─── */
+@media (min-width: 500px) {
+  html, body { background: #0E0A1F !important; overflow: auto; }
+  #root {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
 }
 
 /* ── Scrollbar ──────────────────────────────────────── */
@@ -42,12 +83,12 @@ body {
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
 /* ── Typography ─────────────────────────────────────── */
-h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
-h2 { font-size: 18px; font-weight: 600; }
-h3 { font-size: 14px; font-weight: 600; }
+h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; }
+h2 { font-size: 14px; font-weight: 700; }
+h3 { font-size: 12px; font-weight: 600; }
 
 /* ── Utility ────────────────────────────────────────── */
-.teal { color: var(--teal); }
+.primary { color: var(--primary); }
 .gold { color: var(--gold); }
 .dim  { color: var(--dim); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
@@ -66,9 +107,14 @@ h3 { font-size: 14px; font-weight: 600; }
   50%       { transform: scaleY(1);   opacity: 1; }
 }
 @keyframes ptt-pulse {
-  0%        { box-shadow: 0 0 0 0 rgba(201,149,108,0.5); }
-  70%       { box-shadow: 0 0 0 12px rgba(201,149,108,0); }
-  100%      { box-shadow: 0 0 0 0 rgba(201,149,108,0); }
+  0%        { box-shadow: 0 0 0 0 rgba(124,58,237,0.5); }
+  70%       { box-shadow: 0 0 0 12px rgba(124,58,237,0); }
+  100%      { box-shadow: 0 0 0 0 rgba(124,58,237,0); }
+}
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0   rgba(124,58,237,0.5), 0 4px 20px rgba(124,58,237,.4); }
+  70%  { box-shadow: 0 0 0 14px rgba(124,58,237,0),   0 4px 20px rgba(124,58,237,.4); }
+  100% { box-shadow: 0 0 0 0   rgba(124,58,237,0),    0 4px 20px rgba(124,58,237,.4); }
 }
 @keyframes fade-in {
   from { opacity: 0; transform: translateY(6px); }

@@ -1,0 +1,69 @@
+.page { padding: 24px; overflow-y: auto; height: 100%; }
+.pageHeader { margin-bottom: 24px; }
+.pageHeader h1 { margin-bottom: 4px; }
+.headerSub { font-size: 12px; color: var(--dim); }
+.loading { padding: 40px; text-align: center; color: var(--dim); }
+
+.sectionLabel { font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--dim); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+.sectionDesc  { font-size: 12px; color: var(--dim); line-height: 1.6; margin-bottom: 16px; max-width: 680px; }
+.svcCount     { background: var(--primary); color: white; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 20px; letter-spacing: 0; }
+
+.input { width: 100%; background: var(--bg2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; font-size: 13px; color: var(--text); outline: none; transition: border-color .2s; }
+.input:focus { border-color: var(--primary); }
+.textarea { resize: vertical; min-height: 60px; font-family: inherit; }
+
+/* ── Services grid ─────────────────────────────────────────────────────────── */
+.svcGrid { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+
+.svcCard { background: rgba(255,255,255,0.72); backdrop-filter: blur(12px); border: 1.5px solid rgba(255,255,255,0.88); border-radius: 13px; overflow: hidden; transition: border-color .2s; }
+:global([data-theme="dark"]) .svcCard { background: rgba(20,15,40,0.85); border-color: rgba(90,70,140,0.4); }
+.svcCardOn { border-color: rgba(124,58,237,.35); }
+
+.svcCardHeader { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; cursor: pointer; gap: 12px; }
+.svcCardLeft   { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+.svcCardRight  { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+.svcIcon { font-size: 22px; flex-shrink: 0; }
+.svcName { font-size: 13px; font-weight: 700; color: var(--text); }
+.svcDesc { font-size: 11px; color: var(--dim); margin-top: 2px; line-height: 1.4; }
+.svcPreview { font-size: 11px; color: var(--primary); margin-top: 2px; }
+.svcExpandArrow { font-size: 10px; color: var(--dim); }
+
+.svcEnableBtn { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; border: 1.5px solid var(--border); background: var(--bg2); color: var(--dim); cursor: pointer; transition: all .2s; white-space: nowrap; }
+.svcEnableBtn:hover { border-color: var(--primary); color: var(--primary); }
+.svcEnableBtnOn { background: rgba(124,58,237,.12); border-color: var(--primary); color: var(--primary); }
+
+.svcFields { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border); padding-top: 14px; margin-top: 0; }
+.svcFieldRow { display: flex; flex-direction: column; gap: 4px; }
+.svcFieldLabel { font-size: 10px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: var(--dim); }
+
+/* Toggle field */
+.svcToggleRow   { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.svcToggleLabel { font-size: 10px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: var(--dim); flex: 1; }
+.svcToggle      { width: 38px; height: 22px; border-radius: 11px; background: var(--border); border: none; cursor: pointer; position: relative; transition: background .2s; padding: 0; flex-shrink: 0; }
+.svcToggleOn    { background: var(--primary); }
+.svcToggleThumb { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: white; transition: transform .2s; display: block; }
+.svcToggleOn .svcToggleThumb { transform: translateX(16px); }
+.svcToggleVal   { font-size: 11px; color: var(--dim); min-width: 20px; }
+
+/* Custom service */
+.customSvcHeader { margin-top: 24px; margin-bottom: 10px; }
+.customSvcTitle  { font-size: 12px; font-weight: 700; color: var(--text); }
+.customSvcSub    { font-size: 11px; color: var(--dim); margin-top: 2px; }
+
+.svcCustomRow    { display: flex; gap: 10px; align-items: flex-end; }
+.svcCustomActions { display: flex; gap: 10px; justify-content: flex-end; padding-top: 4px; }
+.svcIconBtn { background: none; border: none; cursor: pointer; font-size: 14px; padding: 4px 6px; border-radius: 6px; transition: background .15s; }
+.svcIconBtn:hover { background: var(--bg2); }
+
+.addSvcBtn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; background: none; border: 1.5px dashed var(--border); border-radius: 13px; color: var(--dim); font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s; }
+.addSvcBtn:hover { border-color: var(--primary); color: var(--primary); }
+.addSvcPlus { font-size: 20px; line-height: 1; }
+
+/* Save row */
+.saveRow  { margin-top: 24px; display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
+.saveHint { font-size: 11px; color: var(--dim); margin-right: auto; }
+.saveBtn  { padding: 11px 28px; background: linear-gradient(135deg, var(--primary-d), var(--primary)); border: 1px solid var(--primary); border-radius: 11px; color: white; font-size: 13px; font-weight: 700; cursor: pointer; transition: opacity .2s; }
+.saveBtn:hover { opacity: .85; }
+.testBtn  { padding: 9px 18px; background: var(--bg2); border: 1px solid var(--border); border-radius: 9px; color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; transition: all .2s; }
+.testBtn:hover { border-color: var(--primary); color: var(--primary); }

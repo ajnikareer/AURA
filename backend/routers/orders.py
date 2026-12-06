@@ -46,8 +46,11 @@ async def get_order(hotel_id: str, order_id: str):
 
 @router.put('/orders/{hotel_id}/{order_id}/status')
 async def update_order_status(hotel_id: str, order_id: str, status: str):
-    valid = ['received','preparing','on_the_way','delivered']
+    valid = ['received', 'preparing', 'ready', 'on_the_way', 'delivering', 'delivered', 'cancelled']
     if status not in valid:
         raise HTTPException(400, f'Status must be one of {valid}')
-    db.collection('hotels').document(hotel_id).collection('orders').document(order_id).update({'status': status})
+    ref = db.collection('hotels').document(hotel_id).collection('orders').document(order_id)
+    if not ref.get().exists:
+        raise HTTPException(404, 'Order not found')
+    ref.update({'status': status, 'updated_at': firestore.SERVER_TIMESTAMP})
     return {'status': status}

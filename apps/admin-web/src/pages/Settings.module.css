@@ -7,27 +7,28 @@
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width:900px) { .grid { grid-template-columns: 1fr; } }
 
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+.card { background: rgba(255,255,255,0.72); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.88); border-radius: 14px; padding: 18px 20px; }
+:global([data-theme="dark"]) .card { background: rgba(20,15,40,0.85); border-color: rgba(90,70,140,0.4); }
 .cardTitle { font-size: 13px; font-weight: 700; margin-bottom: 14px; color: var(--text); }
 
 .label { display: block; font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; margin-top: 12px; }
 .label:first-of-type { margin-top: 0; }
 
 .input { width: 100%; background: var(--bg2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; font-size: 13px; color: var(--text); outline: none; transition: border-color .2s; }
-.input:focus { border-color: var(--teal); }
+.input:focus { border-color: var(--primary); }
 
 .logoRow { display: flex; align-items: center; gap: 12px; }
 .logoPreview { height: 36px; object-fit: contain; border-radius: 6px; }
 .uploadBtn { padding: 7px 14px; background: var(--bg2); border: 1px solid var(--border); border-radius: 9px; font-size: 12px; font-weight: 600; color: var(--dim); cursor: pointer; transition: all .2s; }
-.uploadBtn:hover { border-color: var(--teal); color: var(--teal); }
+.uploadBtn:hover { border-color: var(--primary); color: var(--primary); }
 
 /* Avatar picker */
 .avatarRow { display: flex; gap: 12px; flex-wrap: wrap; }
 .avatarOpt { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
 .avatarCircle { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: white; border: 2px solid transparent; transition: all .2s; }
-.avatarSel .avatarCircle { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(30,200,176,.2); }
+.avatarSel .avatarCircle { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(124,58,237,.2); }
 .avatarLabel { font-size: 10px; color: var(--dim); }
-.avatarSel .avatarLabel { color: var(--teal); font-weight: 700; }
+.avatarSel .avatarLabel { color: var(--primary); font-weight: 700; }
 
 /* Colors */
 .colorRow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -39,10 +40,10 @@
 .themeRow { display: flex; gap: 10px; }
 .themeOpt { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 12px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; transition: all .2s; }
 .themeOpt:hover { border-color: var(--dim); }
-.themeSel { border-color: var(--teal); background: rgba(30,200,176,.06); }
+.themeSel { border-color: var(--primary); background: rgba(124,58,237,.06); }
 .themeIcon { font-size: 20px; }
 .themeLabel { font-size: 11px; font-weight: 600; color: var(--dim); }
-.themeSel .themeLabel { color: var(--teal); }
+.themeSel .themeLabel { color: var(--primary); }
 
 /* Mini phone preview */
 .previewLabel { font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--dim); margin: 16px 0 8px; }
@@ -53,5 +54,93 @@
 .mpChip { font-size: 8px; font-weight: 600; padding: 3px 8px; border-radius: 10px; border: 1px solid; }
 
 .saveRow { margin-top: 24px; display: flex; justify-content: flex-end; }
-.saveBtn { padding: 11px 28px; background: linear-gradient(135deg, var(--teal-d), #0A5040); border: 1px solid var(--teal); border-radius: 11px; color: white; font-size: 13px; font-weight: 700; cursor: pointer; transition: opacity .2s; }
+.saveBtn { padding: 11px 28px; background: linear-gradient(135deg, var(--primary-d), var(--primary)); border: 1px solid var(--primary); border-radius: 11px; color: white; font-size: 13px; font-weight: 700; cursor: pointer; transition: opacity .2s; }
 .saveBtn:hover { opacity: .85; }
+.cardSub { font-size: 11px; color: var(--dim); margin-top: -8px; margin-bottom: 14px; line-height: 1.5; }
+
+/* POS Integration */
+.posProviderGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-bottom: 20px; }
+.posCard { padding: 12px 14px; background: var(--bg2); border: 1.5px solid var(--border); border-radius: 12px; cursor: pointer; transition: all .2s; }
+.posCard:hover { border-color: var(--dim); }
+.posCardSel { border-color: var(--primary); background: rgba(124,58,237,.06); }
+.posCardLabel { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.posCardDesc { font-size: 10px; color: var(--dim); line-height: 1.4; }
+
+.posFields { background: rgba(124,58,237,.04); border: 1px solid rgba(124,58,237,.15); border-radius: 11px; padding: 14px 16px; margin-bottom: 16px; }
+.posFieldsTitle { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--primary); margin-bottom: 12px; }
+.posFieldGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width:700px) { .posFieldGrid { grid-template-columns: 1fr; } }
+.posField {}
+
+.mockNotice { background: rgba(201,149,108,.08); border: 1px solid rgba(201,149,108,.25); border-radius: 10px; padding: 12px 14px; font-size: 11px; color: var(--dim); line-height: 1.6; margin-bottom: 16px; }
+.mockBadge { display: inline-block; background: rgba(201,149,108,.2); color: #C9956C; font-size: 9px; font-weight: 800; letter-spacing: 1px; padding: 2px 7px; border-radius: 6px; margin-right: 8px; }
+
+.posActions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.testBtn { padding: 9px 18px; background: var(--bg2); border: 1px solid var(--border); border-radius: 9px; color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; transition: all .2s; }
+.testBtn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+.testBtn:disabled { opacity: .5; cursor: default; }
+.testResult { font-size: 12px; font-weight: 700; }
+
+/* ── Section headers ─────────────────────────────────────────────────────── */
+.sectionLabel { font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--dim); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+.sectionDesc  { font-size: 12px; color: var(--dim); line-height: 1.6; margin-bottom: 16px; max-width: 680px; }
+.svcCount     { background: var(--primary); color: white; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 20px; letter-spacing: 0; }
+
+/* ── Services grid ───────────────────────────────────────────────────────── */
+.svcGrid { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+
+.svcCard { background: var(--card); border: 1.5px solid var(--border); border-radius: 13px; overflow: hidden; transition: border-color .2s; }
+.svcCardOn { border-color: rgba(124,58,237,.35); }
+
+.svcCardHeader { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; cursor: pointer; gap: 12px; }
+.svcCardLeft   { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+.svcCardRight  { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+.svcIcon { font-size: 22px; flex-shrink: 0; }
+.svcName { font-size: 13px; font-weight: 700; color: var(--text); }
+.svcDesc { font-size: 11px; color: var(--dim); margin-top: 2px; line-height: 1.4; }
+.svcPreview { font-size: 11px; color: var(--primary); margin-top: 2px; }
+.svcExpandArrow { font-size: 10px; color: var(--dim); }
+
+.svcEnableBtn { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; border: 1.5px solid var(--border); background: var(--bg2); color: var(--dim); cursor: pointer; transition: all .2s; white-space: nowrap; }
+.svcEnableBtn:hover { border-color: var(--primary); color: var(--primary); }
+.svcEnableBtnOn { background: rgba(124,58,237,.12); border-color: var(--primary); color: var(--primary); }
+
+.svcFields { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border); padding-top: 14px; margin-top: 0; }
+.svcFieldRow { display: flex; flex-direction: column; gap: 4px; }
+.svcFieldLabel { font-size: 10px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: var(--dim); }
+
+/* Toggle field */
+.svcToggleRow   { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.svcToggleLabel { font-size: 10px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: var(--dim); flex: 1; }
+.svcToggle      { width: 38px; height: 22px; border-radius: 11px; background: var(--border); border: none; cursor: pointer; position: relative; transition: background .2s; padding: 0; flex-shrink: 0; }
+.svcToggleOn    { background: var(--primary); }
+.svcToggleThumb { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: white; transition: transform .2s; display: block; }
+.svcToggleOn .svcToggleThumb { transform: translateX(16px); }
+.svcToggleVal   { font-size: 11px; color: var(--dim); min-width: 20px; }
+
+/* Textarea */
+.textarea { resize: vertical; min-height: 60px; font-family: inherit; }
+
+/* Custom service */
+.customSvcHeader { margin-top: 24px; margin-bottom: 10px; }
+.customSvcTitle  { font-size: 12px; font-weight: 700; color: var(--text); }
+.customSvcSub    { font-size: 11px; color: var(--dim); margin-top: 2px; }
+
+.svcCustomRow    { display: flex; gap: 10px; align-items: flex-end; }
+.svcCustomActions { display: flex; gap: 10px; justify-content: flex-end; padding-top: 4px; }
+.svcIconBtn { background: none; border: none; cursor: pointer; font-size: 14px; padding: 4px 6px; border-radius: 6px; transition: background .15s; }
+.svcIconBtn:hover { background: var(--bg2); }
+
+.addSvcBtn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; background: none; border: 1.5px dashed var(--border); border-radius: 13px; color: var(--dim); font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s; }
+.addSvcBtn:hover { border-color: var(--primary); color: var(--primary); }
+.addSvcPlus { font-size: 20px; line-height: 1; }
+
+.saveHint { font-size: 11px; color: var(--dim); margin-right: auto; }
+
+/* Moved-sections notice */
+.movedNotice { background: var(--bg2); border: 1px solid var(--border); border-radius: 13px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+.movedNoticeRow { display: flex; align-items: flex-start; gap: 14px; }
+.movedIcon { font-size: 22px; flex-shrink: 0; }
+.movedTitle { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.movedSub { font-size: 12px; color: var(--dim); line-height: 1.5; }

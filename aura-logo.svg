@@ -1,0 +1,16 @@
+<svg width="128" height="128" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="auraGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6D28D9" />
+      <stop offset="55%" stop-color="#7C3AED" />
+      <stop offset="100%" stop-color="#A78BFA" />
+    </linearGradient>
+  </defs>
+  <rect width="36" height="36" rx="10" fill="url(#auraGrad)" />
+  <!-- Geometric A arch -->
+  <path d="M11 26L18 10L25 26" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Voice-wave crossbar -->
+  <path d="M13.5 21H22.5" stroke="#EDE9FE" stroke-width="2" stroke-linecap="round" />
+  <!-- AI spark dot -->
+  <circle cx="18" cy="7.2" r="1.6" fill="#FDE68A" />
+</svg>

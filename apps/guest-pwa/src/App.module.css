@@ -1,187 +1,578 @@
-/* ── App Shell ─────────────────────────────────────── */
-.app {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-  max-width: 430px;
-  margin: 0 auto;
-  background: var(--bg);
-  overflow: hidden;
-  position: relative;
+/* ═══════════════════════════════════════════════════════
+   AURA Guest PWA — Single-Screen App
+   Purple Glassmorphism · Light + Dark
+   ═══════════════════════════════════════════════════════ */
+
+:root {
+  --pp:        #7C3AED;
+  --pp-light:  #A78BFA;
+  --pp-dark:   #5B21B6;
+  --pp-xlight: #EDE9FE;
+  --text1:     #1E1B4B;
+  --text2:     #4B5563;
+  --textM:     #9CA3AF;
+  --bg:        #F5F3FF;
+  --card:      rgba(255,255,255,0.72);
+  --glass:     rgba(255,255,255,0.60);
+  --border:    rgba(124,58,237,0.12);
+  --shadow:    0 4px 24px rgba(124,58,237,0.10);
+  --navbg:     rgba(255,255,255,0.93);
+  --chipbg:    rgba(124,58,237,0.07);
+  --chipbdr:   rgba(124,58,237,0.18);
+  --safe:      env(safe-area-inset-bottom, 0px);
 }
 
-/* ── Splash ────────────────────────────────────────── */
+[data-theme="dark"] {
+  --pp:        #A78BFA;
+  --pp-light:  #C4B5FD;
+  --pp-dark:   #7C3AED;
+  --pp-xlight: #2D1B69;
+  --text1:     #EDE9FE;
+  --text2:     #C4B5FD;
+  --textM:     #7C6FAC;
+  --bg:        #0D0A1A;
+  --card:      rgba(45,27,105,0.55);
+  --glass:     rgba(30,15,70,0.65);
+  --border:    rgba(167,139,250,0.14);
+  --shadow:    0 4px 24px rgba(0,0,0,0.40);
+  --navbg:     rgba(13,10,26,0.94);
+  --chipbg:    rgba(167,139,250,0.09);
+  --chipbdr:   rgba(167,139,250,0.20);
+}
+
+/* ── Body / root wrapper — desktop centering ─────────── */
+:global(html), :global(body), :global(#root) {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  background: #120D2A;  /* dark surround on desktop */
+}
+
+/* On desktop, center the PWA like a phone preview */
+@media (min-width: 500px) {
+  :global(#root) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* ── Splash ──────────────────────────────────────────── */
 .splash {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100dvh;
-  gap: 12px;
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px;
+  background: linear-gradient(160deg, #1E0A4A 0%, #0D0A1A 100%);
+  /* mobile-first: fills screen on phone, capped on desktop */
+  max-width: 430px;
+  width: 100%;
+  /* center on desktop */
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 0;
+}
+@media (min-width: 500px) {
+  .splash {
+    border-radius: 36px;
+    height: 92vh;
+    max-height: 900px;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 32px 80px rgba(0,0,0,0.6);
+  }
 }
 .splashLogo {
-  width: 56px; height: 56px;
-  background: linear-gradient(135deg, var(--teal), #0A8080);
-  border-radius: 16px;
+  width: 76px; height: 76px; border-radius: 22px;
+  background: linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%);
   display: flex; align-items: center; justify-content: center;
-  font-size: 26px; font-weight: 800; color: white;
-  animation: fade-in 0.5s ease;
+  font-size: 38px; font-weight: 800; color: #fff; letter-spacing: -1px;
+  box-shadow: 0 10px 36px rgba(124,58,237,0.55);
+  animation: logoPulse 2s ease-in-out infinite;
 }
-.splashText { font-size: 20px; font-weight: 700; letter-spacing: 2px; color: var(--dim); }
+.splashName {
+  font-size: 20px; font-weight: 700; letter-spacing: 7px;
+  color: rgba(255,255,255,0.75);
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
 
-/* ── Status bar ────────────────────────────────────── */
-.sbar {
-  height: 28px;
-  display: flex;
-  align-items: center;
+/* ── App shell ───────────────────────────────────────── */
+.app {
+  /* On mobile: fill full screen */
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(124,58,237,0.11) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 30% at 100% 100%, rgba(167,139,250,0.07) 0%, transparent 60%);
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  transition: background 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* On desktop: show as a phone-sized card centered on screen */
+@media (min-width: 500px) {
+  .app {
+    position: relative;
+    width: 390px;
+    height: min(844px, 92vh);
+    border-radius: 44px;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.08),
+      0 32px 80px rgba(0,0,0,0.60),
+      inset 0 0 0 1px rgba(255,255,255,0.10);
+    /* Fake phone notch / status bar height */
+    padding-top: 0;
+    overflow: hidden;
+  }
+  /* Status bar notch illusion */
+  .app::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 120px; height: 32px;
+    background: rgba(0,0,0,0.65);
+    border-radius: 0 0 20px 20px;
+    z-index: 100;
+  }
+}
+
+/* ── Top bar ─────────────────────────────────────────── */
+.topBar {
+  display: flex; align-items: flex-start;
   justify-content: space-between;
-  padding: 0 20px;
-  font-size: 10px;
-  color: var(--dim);
+  padding: 50px 22px 8px;
   flex-shrink: 0;
+}
+.greeting { display: flex; flex-direction: column; gap: 2px; }
+.greetLine { font-size: 12px; font-weight: 500; color: var(--text2); opacity: .85; }
+.guestName { font-size: 25px; font-weight: 700; color: var(--text1); letter-spacing: -0.5px; line-height: 1.1; }
+.themeBtn {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--glass); color: var(--text2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px); flex-shrink: 0;
+  transition: all .2s;
+}
+.themeBtn:hover { color: var(--pp); border-color: var(--pp); }
+
+/* ════════ MIRA TAB ═══════════════════════════════════ */
+.miraTab {
+  flex: 1;
+  display: flex; flex-direction: column;
+  overflow: hidden; min-height: 0;
 }
 
-/* ── Hotel brand ───────────────────────────────────── */
-.brand {
-  padding: 6px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-shrink: 0;
-}
-.brandLogo { height: 22px; object-fit: contain; }
-.brandName {
-  font-size: 10px; font-weight: 700;
-  letter-spacing: 1.2px; text-transform: uppercase;
-  color: var(--dim);
-}
-.roomTag {
-  font-size: 10px; font-weight: 600;
-  color: var(--brand-primary, #1EC8B0);
-  background: rgba(30,200,176,.1);
-  padding: 3px 9px; border-radius: 10px;
+/* ── Chat area ──────────────────────────────────────── */
+.chatArea {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  cursor: default;
 }
 
-/* ── Avatar zone ───────────────────────────────────── */
-.avatarZone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 10px 0 6px;
-  gap: 7px;
-  flex-shrink: 0;
+/* Wave canvas pinned as bg */
+.chatWaveBg {
+  position: absolute;
+  inset: 0;
+  display: flex; align-items: center;
+  pointer-events: none;
+  opacity: 0.55;
 }
-.avatarStatus { font-size: 10px; font-weight: 600; }
-.statusSpeaking { color: var(--brand-primary,  #1EC8B0); }
-.statusListening { color: var(--brand-secondary, #C9956C); }
-.statusDim { color: var(--dim); }
+.chatWaveBg canvas { width: 100% !important; height: 100% !important; }
 
-/* ── Transcript ────────────────────────────────────── */
-.transcript {
-  margin: 0 14px;
-  flex-shrink: 0;
-  min-height: 36px;
-  animation: fade-in 0.2s ease;
+/* Scrollable messages on top of wave */
+.chatScroll {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px 20px;
 }
-.bubble {
-  background: var(--bg2);
+.chatScroll::-webkit-scrollbar { width: 0; }
+
+/* Empty state */
+.chatEmpty {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 20px;
+  gap: 8px;
+  pointer-events: none;
+}
+.chatEmptyTitle {
+  font-size: 22px; font-weight: 700;
+  color: var(--text1); letter-spacing: -.4px; line-height: 1.3;
+}
+.chatEmptySub {
+  font-size: 12px; font-weight: 500;
+  color: var(--textM); letter-spacing: .02em;
+}
+
+/* Mira bubble — left aligned */
+.msgMira {
+  align-self: flex-start;
+  max-width: 82%;
+  background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 11px 11px 11px 3px;
-  padding: 8px 12px;
-  font-size: 11px;
+  border-radius: 18px 18px 18px 4px;
+  padding: 10px 14px;
+  font-size: 14px; font-weight: 500; color: var(--text1);
   line-height: 1.55;
-  color: var(--dim);
-}
-.bubble em { color: var(--text); font-style: normal; }
-.youLabel { color: var(--brand-secondary, #C9956C); font-weight: 600; }
-.speakDot {
-  color: var(--brand-primary, #1EC8B0);
-  animation: bar-bounce .8s ease-in-out infinite;
-  display: inline-block;
-  margin-left: 5px;
-  font-size: 8px;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 2px 10px rgba(124,58,237,0.08);
+  animation: fadeUp .2s ease;
 }
 
-/* ── Chips ─────────────────────────────────────────── */
-.chips {
-  display: flex;
-  gap: 6px;
-  padding: 6px 14px;
-  overflow-x: auto;
-  flex-shrink: 0;
+/* User bubble — right aligned */
+.msgUser {
+  align-self: flex-end;
+  max-width: 78%;
+  background: linear-gradient(135deg, var(--pp-dark), var(--pp));
+  border-radius: 18px 18px 4px 18px;
+  padding: 10px 14px;
+  font-size: 14px; font-weight: 500; color: #fff;
+  line-height: 1.55;
+  box-shadow: 0 2px 12px rgba(124,58,237,0.28);
+  animation: fadeUp .2s ease;
 }
-.chips::-webkit-scrollbar { display: none; }
-.chip {
-  white-space: nowrap;
-  padding: 7px 12px;
-  border-radius: 20px;
+
+/* ── Compact chips row ──────────────────────────────── */
+.chipsRow {
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 6px 12px 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+.chipsRow::-webkit-scrollbar { display: none; }
+
+.chipSmall {
+  display: flex; align-items: center; gap: 5px;
+  padding: 6px 12px;
+  background: var(--card);
+  border: 1px solid var(--chipbdr);
+  border-radius: 100px;
+  color: var(--text2); font-size: 11px; font-weight: 500;
+  cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: all .15s;
+  -webkit-tap-highlight-color: transparent;
+  font-family: inherit;
+}
+.chipSmall:hover, .chipSmall:active {
+  background: rgba(124,58,237,0.12);
+  border-color: var(--pp); color: var(--pp);
+}
+
+/* Keep heroAccent for empty state */
+.heroAccent {
+  background: linear-gradient(135deg, var(--pp), var(--pp-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ════════ FULL TAB (Services / Requests) ════════════ */
+.fullTab {
+  flex: 1; display: flex; flex-direction: column;
+  min-height: 0; overflow: hidden;
+}
+.tabScrollArea {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 8px;
+}
+.tabScrollArea::-webkit-scrollbar { width: 4px; }
+.tabScrollArea::-webkit-scrollbar-thumb {
+  background: rgba(124,58,237,0.20); border-radius: 2px;
+}
+
+/* ════════ BOTTOM NAV ════════════════════════════════ */
+.bottomNav {
+  flex-shrink: 0;
+  display: flex; align-items: flex-end; justify-content: space-around;
+  padding: 8px 10px calc(var(--safe) + 8px);
+  background: var(--navbg);
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+}
+
+/* Side nav items */
+.navItem {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 3px; flex: 1;
+  color: var(--textM); font-size: 10px; font-weight: 500;
+  cursor: pointer; padding: 6px 0;
+  background: none; border: none;
+  transition: color .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.navActive { color: var(--pp); }
+.navIcon { position: relative; }
+.navBadge {
+  position: absolute; top: -4px; right: -6px;
+  min-width: 16px; height: 16px; border-radius: 8px;
+  background: #EF4444; color: #fff;
+  font-size: 9px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 3px;
+}
+
+/* Center Mira button */
+.navMira {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 4px; flex: 1;
+  cursor: pointer; padding: 0;
+  background: none; border: none;
+  -webkit-tap-highlight-color: transparent;
+  margin-top: -20px; /* lifts above nav bar */
+}
+.navMiraOrb {
+  width: 58px; height: 58px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--pp-dark) 0%, var(--pp) 100%);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 20px rgba(124,58,237,0.42);
+  border: 3px solid var(--navbg);
+  transition: all .2s;
+}
+.navMira:hover .navMiraOrb { transform: scale(1.06); }
+.navMiraLabel {
+  font-size: 10px; font-weight: 600; color: var(--pp);
+  letter-spacing: .02em;
+}
+.navMiraActive .navMiraOrb {
+  box-shadow: 0 4px 24px rgba(124,58,237,0.55), 0 0 0 4px rgba(124,58,237,0.12);
+}
+
+/* Mira orb states */
+.orbListening {
+  background: linear-gradient(135deg, #B91C1C 0%, #EF4444 100%) !important;
+  box-shadow: 0 4px 20px rgba(239,68,68,0.45) !important;
+  animation: pulseRed 1.4s ease-in-out infinite;
+}
+.orbSpeaking {
+  background: linear-gradient(135deg, #047857 0%, #10B981 100%) !important;
+  box-shadow: 0 4px 20px rgba(16,185,129,0.45) !important;
+  animation: pulseGreen 1.6s ease-in-out infinite;
+}
+
+/* ── Keyframes ───────────────────────────────────────── */
+@keyframes logoPulse {
+  0%,100% { transform: scale(1);    box-shadow: 0 10px 36px rgba(124,58,237,0.55) }
+  50%     { transform: scale(1.06); box-shadow: 0 14px 44px rgba(124,58,237,0.75) }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px) }
+  to   { opacity: 1; transform: translateY(0)    }
+}
+@keyframes pulseRed {
+  0%,100% { box-shadow: 0 4px 20px rgba(239,68,68,0.45), 0 0 0 0px  rgba(239,68,68,0.3) }
+  50%     { box-shadow: 0 4px 20px rgba(239,68,68,0.55), 0 0 0 10px rgba(239,68,68,0)   }
+}
+@keyframes pulseGreen {
+  0%,100% { box-shadow: 0 4px 20px rgba(16,185,129,0.45), 0 0 0 0px  rgba(16,185,129,0.3) }
+  50%     { box-shadow: 0 4px 20px rgba(16,185,129,0.55), 0 0 0 10px rgba(16,185,129,0)   }
+}
+
+/* ── Top status badges (Room JWT + Live Latency) ─────── */
+.topBadges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 65%;
+}
+.statusPill {
   font-size: 10px;
   font-weight: 600;
-  flex-shrink: 0;
-  cursor: pointer;
-  border: 1px solid;
-  transition: opacity 0.15s;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--chipbg);
+  border: 1px solid var(--chipbdr);
+  color: var(--text2);
+  white-space: nowrap;
+  letter-spacing: 0.2px;
 }
-.chip:active { opacity: 0.7; }
-.chipPrimary   { background: rgba(30,200,176,.13);   border-color: rgba(30,200,176,.4);   color: var(--teal); }
-.chipSecondary { background: rgba(255,255,255,.04); border-color: var(--border);         color: var(--dim);  }
-.chipGold      { background: rgba(201,149,108,.13);  border-color: rgba(201,149,108,.4);  color: var(--gold); }
+.pillVerified {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.32);
+  color: #059669;
+}
+.pillFast {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #059669;
+}
+.pillSlow {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #D97706;
+}
+[data-theme="dark"] .pillVerified,
+[data-theme="dark"] .pillFast {
+  color: #34D399;
+}
+[data-theme="dark"] .pillSlow {
+  color: #FBBF24;
+}
 
-/* ── PTT zone ──────────────────────────────────────── */
-.pttZone {
-  padding: 8px 20px 24px;
+.installBtn {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(124, 58, 237, 0.38);
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.14), rgba(167, 139, 250, 0.18));
+  color: var(--pp);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.msgSender {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.72;
+  margin-bottom: 3px;
+}
+.liveStatusBar {
+  flex-shrink: 0;
   display: flex;
+  align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  gap: 6px;
+  padding: 6px 16px 22px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text2);
 }
+.liveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.dotSpeaking  { background: #10B981; box-shadow: 0 0 6px rgba(16,185,129,0.6); }
+.dotListening { background: #EF4444; box-shadow: 0 0 6px rgba(239,68,68,0.6); }
+.dotThinking  { background: #F59E0B; box-shadow: 0 0 6px rgba(245,158,11,0.6); }
+.dotIdle      { background: var(--pp); }
 
-/* ── Avatar picker ─────────────────────────────────── */
-.pickerOverlay {
-  position: absolute; inset: 0;
-  background: rgba(0,0,0,.6);
-  z-index: 50;
-  display: flex;
-  align-items: flex-end;
-  animation: fade-in 0.2s ease;
+/* ── QR-Only Landing Gate ────────────────────────────── */
+.qrGate {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  background: linear-gradient(160deg, #1E0A4A 0%, #0D0A1A 100%);
+  color: #EDE9FE;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
 }
-.pickerSheet {
+.qrGateCard {
+  max-width: 360px; width: 100%;
+  background: rgba(45, 27, 105, 0.55);
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  border-radius: 28px;
+  padding: 32px 24px;
+  text-align: center;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+}
+.qrLogo {
+  width: 64px; height: 64px; border-radius: 20px;
+  margin: 0 auto 16px;
+  background: linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; font-weight: 800; color: #fff;
+  box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5);
+}
+.qrTitle {
+  margin: 0 0 8px;
+  font-size: 22px; font-weight: 700; color: #fff;
+}
+.qrSub {
+  margin: 0 0 18px;
+  font-size: 13px; line-height: 1.55; color: #C4B5FD;
+}
+.qrFeatures {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+  margin-bottom: 20px;
+}
+.qrFeatures span {
+  font-size: 11px; font-weight: 600;
+  padding: 5px 10px; border-radius: 999px;
+  background: rgba(167, 139, 250, 0.14);
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  color: #EDE9FE;
+}
+.qrNotice {
+  background: rgba(13, 10, 26, 0.55);
+  border: 1px solid rgba(167, 139, 250, 0.2);
+  border-radius: 16px;
+  padding: 14px 16px;
+  font-size: 12px; line-height: 1.5; color: #DDD6FE;
+}
+.qrNotice strong {
+  display: block; margin-bottom: 4px;
+  font-size: 13px; color: #fff;
+}
+.qrNotice p { margin: 0; }
+.qrDemoBtn {
+  margin-top: 16px;
   width: 100%;
-  background: #080E1A;
-  border: 1px solid var(--border);
-  border-radius: 20px 20px 0 0;
-  padding: 14px 16px 28px;
-  animation: slide-up 0.25s ease;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  background: linear-gradient(135deg, #7C3AED 0%, #9333EA 100%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.4);
+  transition: transform 0.15s ease, opacity 0.15s ease;
 }
-.pickerHandle {
-  width: 36px; height: 4px;
-  background: var(--bright);
-  border-radius: 2px;
-  margin: 0 auto 14px;
+.qrDemoBtn:active { transform: scale(0.98); }
+.qrDemoBtn:disabled { opacity: 0.65; cursor: wait; }
+.qrDemoNote {
+  margin: 12px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #A78BFA;
+  opacity: 0.9;
 }
-.pickerTitle { font-size: 13px; font-weight: 700; text-align: center; margin-bottom: 14px; }
-.pickerGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-.pickerItem {
-  display: flex; flex-direction: column; align-items: center;
-  gap: 6px; padding: 10px 8px;
-  border: 1px solid var(--border); border-radius: 12px;
-  cursor: pointer; background: var(--card, #0A1020);
-  transition: border-color 0.2s;
+.installBtn:active {
+  transform: scale(0.96);
 }
-.pickerItem:hover, .pickerSelected {
-  border-color: var(--brand-primary, #1EC8B0);
-  background: rgba(30,200,176,.06);
-}
-.pickerAvFrame { pointer-events: none; }
-.pickerName { font-size: 11px; font-weight: 600; }
-.pickerConfirm {
-  display: block; width: 100%; padding: 12px;
-  background: linear-gradient(135deg, var(--teal-d,#0E8B7A), #0A5040);
-  border: 1px solid var(--teal);
-  border-radius: 12px; color: white;
-  font-size: 13px; font-weight: 700;
+.installTipBar {
+  margin: 0 18px 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--chipbdr);
+  color: var(--text1);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   cursor: pointer;
 }
-
-@keyframes fade-in  { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
-@keyframes bar-bounce { 0%,100% { transform: scaleY(.4); } 50% { transform: scaleY(1); } }
+.installTipClose {
+  color: var(--textM);
+  font-size: 11px;
+}

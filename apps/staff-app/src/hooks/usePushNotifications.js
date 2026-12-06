@@ -8,9 +8,10 @@
  */
 import { useEffect, useRef } from 'react'
 import { Platform } from 'react-native'
-import { doc, updateDoc } from 'firebase/firestore'
+import { doc, updateDoc, setDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase'
 
+// staffId / userId — the Firebase Auth UID of the logged-in staff member
 export function usePushNotifications(staffId, hotelId) {
   const notifListener    = useRef()
   const responseListener = useRef()
@@ -74,9 +75,21 @@ async function registerForPush(Notifications, Device, staffId, hotelId) {
   console.log('[AURA Push] FCM token:', token)
 
   if (staffId && hotelId) {
+    // Update the staff member's own record (existing behaviour)
     await updateDoc(doc(db, 'staff', staffId), {
       fcm_token: token,
       hotel_id:  hotelId,
     })
+
+    // Also write to fcm_tokens/{userId} so the backend can send targeted pushes
+    await setDoc(
+      doc(db, 'fcm_tokens', staffId),
+      {
+        token,
+        hotel_id:   hotelId,
+        updated_at: new Date().toISOString(),
+      },
+      { merge: true }
+    )
   }
 }

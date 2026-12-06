@@ -1,25 +1,189 @@
 .shell { display: flex; height: 100vh; overflow: hidden; }
 
 /* Sidebar */
-.sidebar { width: var(--sidebar-w); background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
-.sidebarLogo { display: flex; align-items: center; gap: 10px; padding: 20px 16px 16px; border-bottom: 1px solid var(--border); }
-.logoMark { width: 36px; height: 36px; background: linear-gradient(135deg,var(--teal),#0A8080); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; color: #fff; flex-shrink: 0; }
+.sidebar { width: var(--sidebar-w); background: var(--bg2); backdrop-filter: blur(12px); border-right: 1px solid var(--border-glass); display: flex; flex-direction: column; flex-shrink: 0; }
+.sidebarLogo { display: flex; align-items: center; gap: 10px; padding: 16px 14px; border-bottom: 1px solid var(--border); }
+.logoMark { width: 36px; height: 36px; background: linear-gradient(135deg, #7C3AED, #6D28D9); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; color: #fff; flex-shrink: 0; }
 .logoName { font-size: 15px; font-weight: 700; }
 .logoSub  { font-size: 9px; color: var(--dim); letter-spacing: .5px; }
 
 .nav { flex: 1; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; }
 .navItem { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px; font-size: 13px; font-weight: 500; color: var(--dim); text-decoration: none; transition: all .15s; }
 .navItem:hover { background: rgba(255,255,255,.04); color: var(--text); }
-.navActive { background: rgba(30,200,176,.1); color: var(--teal); font-weight: 600; }
+.navActive { background: rgba(124,58,237,.1); color: var(--primary); font-weight: 600; }
 .navIcon { font-size: 14px; width: 20px; text-align: center; }
 
 .sidebarFooter { padding: 12px 10px; border-top: 1px solid var(--border); }
 .commandToggle { width: 100%; display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 9px; background: none; border: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--dim); cursor: pointer; transition: all .2s; }
-.commandToggle:hover, .commandOpen { border-color: var(--teal); color: var(--teal); background: rgba(30,200,176,.06); }
+.commandToggle:hover, .commandOpen { border-color: var(--primary); color: var(--primary); background: rgba(124,58,237,.06); }
 .toggleArrow { margin-left: auto; font-size: 10px; }
 
 /* Main */
 .main { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
 
-/* Command panel */
-.commandPanel { width: 320px; flex-shrink: 0; }
+/* ── Right Panel — Staff on Shift ───────────────────── */
+.rightPanel {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--bg2);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.rpHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 16px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.rpTitle {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--dim);
+  flex: 1;
+}
+
+.shiftDot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 0 2px rgba(16,185,129,0.22);
+  flex-shrink: 0;
+  animation: shiftPulse 2.5s ease-in-out infinite;
+}
+
+.shiftCount {
+  min-width: 20px; height: 20px;
+  border-radius: 10px;
+  background: rgba(124,58,237,0.10);
+  color: var(--primary);
+  font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 6px;
+}
+
+.shiftList {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.shiftList::-webkit-scrollbar { width: 3px; }
+.shiftList::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.shiftEmpty {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 8px;
+  font-size: 11px; color: var(--dim); opacity: .5;
+  padding: 24px 12px; text-align: center;
+}
+
+.shiftCard {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 8px;
+  border-radius: 10px;
+  transition: background .15s;
+}
+.shiftCard:hover { background: var(--bg3); }
+
+.shiftAvatar {
+  width: 34px; height: 34px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  flex-shrink: 0;
+  position: relative;
+}
+.shiftOnline {
+  position: absolute;
+  bottom: -1px; right: -1px;
+  width: 9px; height: 9px; border-radius: 50%;
+  background: #10B981;
+  border: 2px solid var(--bg2);
+}
+.shiftBusy { background: #F59E0B !important; }
+
+.shiftInfo { flex: 1; min-width: 0; }
+.shiftName {
+  font-size: 12px; font-weight: 600; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.shiftDept {
+  font-size: 10px; font-weight: 500;
+  text-transform: capitalize; margin-top: 1px;
+}
+
+.shiftPill {
+  font-size: 10px; font-weight: 600;
+  padding: 2px 8px; border-radius: 100px;
+  flex-shrink: 0;
+}
+
+.rpDivider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 12px;
+  flex-shrink: 0;
+}
+
+.rpSummary {
+  flex-shrink: 0;
+  padding: 10px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rpDeptRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rpDeptDot {
+  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+}
+.rpDeptName {
+  font-size: 11px; color: var(--dim); flex: 1;
+  text-transform: capitalize;
+}
+.rpDeptCount {
+  font-size: 11px; font-weight: 700; color: var(--text);
+}
+
+@keyframes shiftPulse {
+  0%,100% { box-shadow: 0 0 0 2px rgba(16,185,129,0.22); }
+  50%     { box-shadow: 0 0 0 4px rgba(16,185,129,0.10); }
+}
+
+/* Hotel profile link in sidebar footer */
+.profileLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: background .15s;
+}
+.profileLink:hover { background: var(--bg3); }
+.hotelAvatar {
+  width: 32px; height: 32px;
+  border-radius: 9px;
+  background: var(--primary);
+  color: white;
+  font-size: 14px;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }

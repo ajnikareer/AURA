@@ -1,10 +1,12 @@
 .page { padding: 24px; overflow-y: auto; height: 100%; }
 .pageHeader { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-.liveTag { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--teal); background: rgba(30,200,176,.1); border: 1px solid rgba(30,200,176,.25); padding: 3px 9px; border-radius: 10px; }
+.liveTag { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--primary); background: rgba(124,58,237,.1); border: 1px solid rgba(124,58,237,.25); padding: 3px 9px; border-radius: 10px; display: flex; align-items: center; gap: 5px; }
+.liveDot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); animation: pulse-dot 2s ease-in-out infinite; }
+@keyframes pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
 
 /* Stats */
 .statsRow { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 12px; margin-bottom: 20px; }
-.statCard { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+.statCard { background: var(--bg2); backdrop-filter: blur(8px); border: 1px solid var(--border-glass, var(--border)); border-radius: 14px; padding: 16px 18px; }
 .statVal { font-size: 26px; font-weight: 700; margin-bottom: 3px; }
 .statLabel { font-size: 11px; font-weight: 600; color: var(--dim); margin-bottom: 2px; }
 .statSub { font-size: 10px; color: var(--muted); }
@@ -14,7 +16,7 @@
 @media (max-width:900px) { .mainGrid { grid-template-columns: 1fr; } }
 
 /* Card */
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+.card { background: var(--bg2); backdrop-filter: blur(8px); border: 1px solid var(--border-glass, var(--border)); border-radius: 14px; padding: 16px; }
 .cardHeader { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .count { font-size: 11px; color: var(--dim); background: var(--bg2); border: 1px solid var(--border); padding: 2px 8px; border-radius: 10px; }
 
@@ -22,7 +24,7 @@
 .roomGrid { display: grid; grid-template-columns: repeat(auto-fill,minmax(44px,1fr)); gap: 6px; margin-bottom: 10px; }
 .roomCell { border-radius: 8px; padding: 6px 4px; text-align: center; border: 1px solid var(--border); cursor: pointer; transition: all .15s; }
 .roomCell:hover { transform: scale(1.05); }
-.room_occupied  { background: rgba(30,200,176,.15); border-color: rgba(30,200,176,.4); }
+.room_occupied  { background: rgba(124,58,237,.15); border-color: rgba(124,58,237,.4); }
 .room_available { background: rgba(100,180,100,.1);  border-color: rgba(100,180,100,.3); }
 .room_checkout  { background: rgba(201,149,108,.15); border-color: rgba(201,149,108,.4); }
 .roomNum  { font-size: 10px; font-weight: 700; }
@@ -30,7 +32,7 @@
 .roomLegend { display: flex; gap: 12px; }
 .legendItem { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--dim); }
 .legendDot { width: 8px; height: 8px; border-radius: 50%; }
-.ldOcc   { background: var(--teal); }
+.ldOcc   { background: var(--primary); }
 .ldAvail { background: #64B464; }
 .ldCheck { background: var(--gold); }
 
@@ -45,7 +47,7 @@
 .prioBadge { font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 8px; text-transform: uppercase; letter-spacing: .5px; flex-shrink: 0; }
 .prioHigh { background: rgba(220,80,60,.15); color: #E06050; border: 1px solid rgba(220,80,60,.3); }
 .prioMed  { background: rgba(201,149,108,.15); color: var(--gold); border: 1px solid rgba(201,149,108,.3); }
-.prioLow  { background: rgba(30,200,176,.1); color: var(--teal); border: 1px solid rgba(30,200,176,.25); }
+.prioLow  { background: rgba(124,58,237,.1); color: var(--primary); border: 1px solid rgba(124,58,237,.25); }
 
 /* Orders */
 .orderList { display: flex; flex-direction: column; gap: 6px; }
@@ -55,7 +57,7 @@
 .orderStatus { font-size: 9px; font-weight: 700; padding: 2px 8px; border-radius: 8px; text-transform: capitalize; flex-shrink: 0; }
 .os_received  { background: rgba(100,120,200,.15); color: #8AA0D0; border: 1px solid rgba(100,120,200,.3); }
 .os_preparing { background: rgba(201,149,108,.15); color: var(--gold); border: 1px solid rgba(201,149,108,.3); }
-.os_on_the_way{ background: rgba(30,200,176,.15); color: var(--teal); border: 1px solid rgba(30,200,176,.3); }
+.os_on_the_way{ background: rgba(124,58,237,.15); color: var(--primary); border: 1px solid rgba(124,58,237,.3); }
 .orderTotal { font-weight: 700; color: var(--gold); flex-shrink: 0; }
 
 .empty { font-size: 12px; color: var(--muted); text-align: center; padding: 20px; }
@@ -65,14 +67,14 @@
 .qrLeft { flex: 1; min-width: 220px; }
 .qrDesc { font-size: 12px; color: var(--dim); margin: 0 0 14px; line-height: 1.6; }
 .qrSelect { width: 100%; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; color: var(--text-primary, #E8EEF5); font-size: 13px; outline: none; cursor: pointer; }
-.qrSelect:focus { border-color: var(--teal); }
+.qrSelect:focus { border-color: var(--primary); }
 .qrUrl { margin-top: 12px; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
 .qrUrlLabel { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--dim); display: block; margin-bottom: 4px; }
-.qrUrlText { font-size: 11px; color: var(--teal); word-break: break-all; font-family: monospace; }
+.qrUrlText { font-size: 11px; color: var(--primary); word-break: break-all; font-family: monospace; }
 .qrRight { display: flex; justify-content: center; }
 .qrBox { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .qrImg { width: 180px; height: 180px; border-radius: 10px; border: 1px solid var(--border); background: #fff; padding: 6px; }
 .qrRoomLabel { font-size: 12px; font-weight: 700; color: var(--dim); }
-.qrDownload { font-size: 12px; font-weight: 700; color: var(--teal); text-decoration: none; border: 1px solid rgba(30,200,176,.3); padding: 6px 14px; border-radius: 7px; }
-.qrDownload:hover { background: rgba(30,200,176,.08); }
+.qrDownload { font-size: 12px; font-weight: 700; color: var(--primary); text-decoration: none; border: 1px solid rgba(124,58,237,.3); padding: 6px 14px; border-radius: 7px; }
+.qrDownload:hover { background: rgba(124,58,237,.08); }
 .qrPlaceholder { width: 180px; height: 180px; border: 1px dashed var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; text-align: center; padding: 10px; }

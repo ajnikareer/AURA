@@ -30,9 +30,11 @@ if not firebase_admin._apps:
 
 db = fs_admin.client()
 
-from routers import guest_ws, admin_chat, orders, tickets, hotels
+from routers import guest_ws, admin_chat, orders, tickets, hotels, auth, kds, kds_voice, admin_voice, staff
+from routers.kds import ws_router as kds_ws_router
+import mcp_server
 
-app = FastAPI(title='AURA Backend', version='0.1.0')
+app = FastAPI(title='AURA Backend', version='0.2.0')
 
 app.add_middleware(
     CORSMiddleware,
@@ -48,6 +50,22 @@ app.include_router(admin_chat.router, prefix='/api/admin')
 app.include_router(orders.router,     prefix='/api')
 app.include_router(tickets.router,    prefix='/api')
 app.include_router(hotels.router,     prefix='/api')
+app.include_router(auth.router,       prefix='/api')    # POST /api/auth/room-token
+app.include_router(kds.router,        prefix='/api')    # POST /api/kds/...
+app.include_router(kds_ws_router)                       # WS  /ws/kds (no prefix)
+app.include_router(kds_voice.router)                    # WS  /ws/kds-voice (Kitchen Gemini Live)
+app.include_router(mcp_server.router)                   # MCP /mcp & /mcp/tools
+
+
+@app.on_event("startup")
+async def preload_cache():
+    """Pre-warm hotel config, menu, and staff cache on container startup."""
+    try:
+        await guest_ws.warm_hotel_cache("demo-hotel")
+    except Exception as e:
+        print(f"[AURA Startup Cache] {e}")
+app.include_router(admin_voice.router)                  # WS  /ws/admin-voice (Admin Gemini Live)
+app.include_router(staff.router,      prefix='/api/admin')  # POST /api/admin/staff
 
 @app.get('/api/health')
 async def health():

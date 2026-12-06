@@ -1,0 +1,81 @@
+.page {
+  min-height: 100vh;
+  background: linear-gradient(170deg, #EDE9FE 0%, #DDD6FE 45%, #F3E8FF 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.card {
+  background: rgba(255,255,255,0.72);
+  border: 1px solid rgba(255,255,255,0.88);
+  border-radius: 20px;
+  padding: 36px 32px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 8px 32px rgba(124,58,237,.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.logoRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.logoMark {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #7C3AED, #6D28D9);
+  color: white;
+  font-size: 20px;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 12px rgba(124,58,237,.3);
+}
+.logoName { font-size: 18px; font-weight: 700; color: var(--text); }
+.logoSub  { font-size: 11px; color: var(--dim); margin-top: 1px; }
+.title { font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.sub   { font-size: 13px; color: var(--dim); margin-bottom: 24px; }
+.form  { display: flex; flex-direction: column; gap: 16px; }
+.fieldGroup { display: flex; flex-direction: column; gap: 6px; }
+.label { font-size: 11px; font-weight: 700; color: var(--dim); letter-spacing: .06em; text-transform: uppercase; }
+.input {
+  background: var(--bg3);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  transition: border-color .15s;
+}
+.input:focus { border-color: var(--primary); }
+.error {
+  background: rgba(239,68,68,.08);
+  border: 1px solid rgba(239,68,68,.2);
+  color: #EF4444;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+.btn {
+  background: linear-gradient(135deg, #7C3AED, #6D28D9);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 13px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity .15s;
+  margin-top: 4px;
+}
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+.hint {
+  margin-top: 20px;
+  font-size: 11px;
+  color: var(--dim);
+  text-align: center;
+  opacity: .7;
+}

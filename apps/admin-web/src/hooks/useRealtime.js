@@ -44,7 +44,7 @@ export function useOrders(hotelId) {
     if (!hotelId) return
     const q = query(
       collection(db, 'hotels', hotelId, 'orders'),
-      where('status', 'in', ['received', 'preparing', 'on_the_way']),
+      where('status', 'in', ['received', 'preparing', 'ready', 'on_the_way', 'delivering']),
       orderBy('created_at', 'desc'),
       limit(20)
     )

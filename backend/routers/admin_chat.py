@@ -14,6 +14,9 @@ import google.generativeai as genai
 from firebase_admin import firestore
 from datetime import datetime
 
+# Agent definition — single source of truth for Admin AI persona, domain, prompt
+from agents.admin import ADMIN_AGENT
+
 router = APIRouter()
 db     = firestore.client()
 
@@ -151,30 +154,12 @@ ADMIN_TOOLS = [
 
 
 def build_admin_system_prompt(config: dict, user_name: str) -> str:
-    return f"""You are AURA Command — the operational AI assistant for hotel managers and GMs.
-
-IDENTITY:
-- Sharp, precise, data-driven — like a brilliant hotel operations analyst
-- Concise: give the answer in 1–2 sentences, then data if needed
-- Current user: {user_name} at {config.get('hotel_name', 'the hotel')}
-- Today: {datetime.now().strftime('%A, %B %d, %Y %H:%M')}
-
-YOUR TOOLS allow you to:
-- Read live hotel data (snapshot, tickets, analytics)
-- Execute operations (check-in/out, menu toggles, ticket reassignment)
-- Communicate (staff broadcasts, promotions)
-
-RULES:
-- Always confirm before checkout operations (HARD STOP)
-- Never broadcast without user approval (HARD STOP)
-- State clearly when an action has been executed
-- If data is unavailable, say so — never fabricate numbers
-
-RESPONSE FORMAT:
-- Lead with the answer or action taken
-- Follow with key data if relevant
-- Keep it under 100 words
-"""
+    """Build admin system prompt using ADMIN_AGENT template."""
+    return ADMIN_AGENT.build_system_prompt(
+        hotel_name = config.get('hotel_name', 'The Grand Hotel'),
+        user_name  = user_name,
+        today      = datetime.now().strftime('%A, %B %d, %Y %H:%M'),
+    )
 
 
 @router.post('/chat', response_model=ChatResponse)

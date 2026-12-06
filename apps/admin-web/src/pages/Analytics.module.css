@@ -1,0 +1,58 @@
+.page { padding: 24px; overflow-y: auto; height: 100%; }
+.pageHeader { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.liveTag { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--primary); background: rgba(124,58,237,.1); border: 1px solid rgba(124,58,237,.25); padding: 3px 9px; border-radius: 10px; display: flex; align-items: center; gap: 5px; }
+.liveDot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 6px var(--primary); animation: livePulse 2s ease-in-out infinite; }
+@keyframes livePulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+.dateTag { font-size: 11px; color: var(--dim); margin-left: auto; }
+
+/* Stats */
+.statsRow { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 12px; margin-bottom: 20px; }
+.statCard { background: rgba(255,255,255,0.72); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.88); border-radius: 14px; padding: 16px 18px; }
+:global([data-theme="dark"]) .statCard { background: rgba(20,15,40,0.85); border-color: rgba(90,70,140,0.4); }
+.statVal { font-size: 26px; font-weight: 700; margin-bottom: 3px; }
+.statLabel { font-size: 11px; font-weight: 600; color: var(--dim); margin-bottom: 2px; }
+.statSub { font-size: 10px; color: var(--muted); }
+.statUnit { font-size: 14px; font-weight: 400; color: var(--dim); }
+.valRed { color: #E06050; }
+.valYellow { color: var(--gold); }
+
+/* Grid */
+.mainGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .mainGrid { grid-template-columns: 1fr; } }
+
+/* Card */
+.card { background: rgba(255,255,255,0.72); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.88); border-radius: 14px; padding: 16px; }
+:global([data-theme="dark"]) .card { background: rgba(20,15,40,0.85); border-color: rgba(90,70,140,0.4); }
+.cardHeader { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.count { font-size: 11px; color: var(--dim); background: var(--bg2); border: 1px solid var(--border); padding: 2px 8px; border-radius: 10px; }
+
+/* Bar chart rows */
+.barRow { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.barRow:last-child { margin-bottom: 0; }
+.barLabel { font-size: 11px; color: var(--dim); width: 100px; flex-shrink: 0; }
+.barTrack { flex: 1; height: 8px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
+.barCount { font-size: 11px; font-weight: 600; width: 28px; text-align: right; flex-shrink: 0; }
+.barPct { font-size: 10px; color: var(--muted); width: 32px; text-align: right; flex-shrink: 0; }
+
+/* SLA */
+.slaGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.slaCard { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.slaLabel { font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.slaTarget { font-size: 10px; color: var(--muted); margin-bottom: 8px; }
+.slaPct { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+.slaSub { font-size: 10px; color: var(--muted); }
+.slaGreen { color: #4CAF80; }
+.slaYellow { color: var(--gold); }
+.slaRed { color: #E06050; }
+.slaNeutral { color: var(--dim); }
+
+/* Activity feed */
+.activityList { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; }
+.activityRow { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--bg2); border: 1px solid var(--border); border-radius: 9px; font-size: 11px; }
+.actRoom { font-weight: 700; flex-shrink: 0; min-width: 60px; }
+.actType { font-size: 10px; color: var(--primary); background: rgba(124,58,237,.1); border: 1px solid rgba(124,58,237,.2); padding: 1px 7px; border-radius: 8px; flex-shrink: 0; }
+.actDesc { flex: 1; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.actAge { font-size: 10px; color: var(--muted); flex-shrink: 0; }
+.actAgeWarn { color: var(--gold); font-weight: 600; }
+
+.empty { font-size: 12px; color: var(--muted); text-align: center; padding: 20px; }
