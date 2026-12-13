@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { collection, deleteDoc, doc, onSnapshot } from 'firebase/firestore'
 import { getAuth } from 'firebase/auth'
 import { db } from '../lib/firebase'
+import ImportModal from '../components/ImportModal'
 import s from './Staff.module.css'
 
 const HOTEL_ID    = import.meta.env.VITE_HOTEL_ID || 'demo-hotel'
@@ -111,12 +112,13 @@ function CredsModal({ member, onClose }) {
 }
 
 export default function Staff() {
-  const [staff, setStaff]       = useState([])
-  const [form, setForm]         = useState(EMPTY_FORM)
-  const [saving, setSaving]     = useState(false)
-  const [removing, setRemoving] = useState(null)
-  const [msg, setMsg]           = useState('')
+  const [staff, setStaff]         = useState([])
+  const [form, setForm]           = useState(EMPTY_FORM)
+  const [saving, setSaving]       = useState(false)
+  const [removing, setRemoving]   = useState(null)
+  const [msg, setMsg]             = useState('')
   const [viewCreds, setViewCreds] = useState(null)   // staff member whose creds to show
+  const [showImport, setShowImport] = useState(false)
 
   useEffect(() => {
     return onSnapshot(
@@ -190,11 +192,17 @@ export default function Staff() {
 
       <div className={s.pageHeader}>
         <h1>Staff</h1>
-        <div className={s.stats}>
-          <span className={s.statPill + ' ' + s.pillOn}>{onDuty} On Duty</span>
-          <span className={s.statPill + ' ' + s.pillOff}>{offDuty} Off Duty</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div className={s.stats}>
+            <span className={s.statPill + ' ' + s.pillOn}>{onDuty} On Duty</span>
+            <span className={s.statPill + ' ' + s.pillOff}>{offDuty} Off Duty</span>
+          </div>
+          <button onClick={() => setShowImport(true)} style={{ background: 'linear-gradient(135deg,#6D28D9,#7C3AED)', color: '#fff', border: 'none', borderRadius: 8, padding: '8px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+            ✦ AI Import
+          </button>
         </div>
       </div>
+      {showImport && <ImportModal target="staff" onClose={() => setShowImport(false)} onCommit={() => setShowImport(false)} />}
 
       <div className={s.layout}>
         {/* Staff list */}

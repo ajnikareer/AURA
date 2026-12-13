@@ -33,6 +33,7 @@ export default function ChatWidget({ content }) {
   if (type === 'ticket_created') return <TicketWidget    ticket={content.ticket} />
   if (type === 'info_card')      return <InfoWidget      topic={content.topic}    info={content.info} />
   if (type === 'tracking')       return <TrackingWidget  status={content.status}  eta={content.eta} />
+  if (type === 'bill_preview')   return <BillPreviewWidget bill={content.bill} />
   return null
 }
 
@@ -281,6 +282,58 @@ function TrackingWidget({ status, eta }) {
             <div className={`${s.trackLabel} ${i === idx ? s.trackCurrent : ''}`}>{step}</div>
           </div>
         ))}
+      </div>
+    </div>
+  )
+}
+
+/* ══════════════════════════════════════════════════════
+   BILL PREVIEW WIDGET
+   ══════════════════════════════════════════════════════ */
+function BillPreviewWidget({ bill }) {
+  if (!bill) return null
+  const { room, items = [], total = 0 } = bill
+  const grouped = items.reduce((acc, it) => {
+    const cat = it.category || 'Other'
+    if (!acc[cat]) acc[cat] = []
+    acc[cat].push(it)
+    return acc
+  }, {})
+
+  return (
+    <div className={s.widget}>
+      <div className={s.widgetHeader}>
+        <Ic d={<><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></>} />
+        <span className={s.widgetTitle}>Bill Preview — Room {room}</span>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '4px 0' }}>
+        {Object.entries(grouped).map(([cat, catItems]) => (
+          <div key={cat} style={{ marginBottom: 6 }}>
+            <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 4, paddingLeft: 2 }}>
+              {cat}
+            </div>
+            {catItems.map((it, i) => (
+              <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, padding: '3px 0', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                <span style={{ color: 'var(--text-dim)', flex: 1 }}>{it.name}</span>
+                <span style={{ color: 'var(--text)', fontWeight: 600, marginLeft: 12 }}>₹{Math.round(it.amount)}</span>
+              </div>
+            ))}
+          </div>
+        ))}
+        {items.length === 0 && (
+          <div style={{ textAlign: 'center', color: 'var(--text-dim)', fontSize: 12, padding: '12px 0' }}>
+            No charges yet — enjoy your stay!
+          </div>
+        )}
+      </div>
+      {items.length > 0 && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8, paddingTop: 8, borderTop: '1px solid rgba(255,255,255,0.12)' }}>
+          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>Total so far</span>
+          <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--primary)' }}>₹{Math.round(total)}</span>
+        </div>
+      )}
+      <div style={{ fontSize: 10, color: 'var(--text-dim)', marginTop: 6, textAlign: 'center', opacity: .6 }}>
+        Final bill at checkout · GST applicable
       </div>
     </div>
   )

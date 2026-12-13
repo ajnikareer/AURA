@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect } from 'react'
-import { Routes, Route, NavLink, Navigate } from 'react-router-dom'
+import { Routes, Route, NavLink, Navigate, useLocation } from 'react-router-dom'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { auth } from './lib/firebase'
 import { doc, getDoc, collection, onSnapshot } from 'firebase/firestore'
@@ -13,6 +13,9 @@ import Rooms         from './pages/Rooms'
 import Services      from './pages/Services'
 import Staff         from './pages/Staff'
 import HotelProfile  from './pages/HotelProfile'
+import About         from './pages/About'
+import TestingDocs   from './pages/TestingDocs'
+import AuraCommand   from './components/AuraCommand'
 import s from './App.module.css'
 
 const HOTEL_ID = import.meta.env.VITE_HOTEL_ID || 'demo-hotel'
@@ -31,10 +34,12 @@ const NAV_SECONDARY = [
 ]
 
 export default function App() {
+  const location = useLocation()
   const [user, setUser]           = useState(undefined)   // undefined = loading
   const [hotelName, setHotelName] = useState('Hotel')
   const [darkMode, setDarkMode]   = useState(() => localStorage.getItem('aura-theme') === 'dark')
   const [onShift, setOnShift]     = useState([])   // staff on duty today
+  const [cmdOpen, setCmdOpen]     = useState(false) // AURA Command panel
 
   useLayoutEffect(() => {
     document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light')
@@ -77,6 +82,14 @@ export default function App() {
         <div style={{ width:40, height:40, borderRadius:'50%', border:'3px solid var(--primary)', borderTopColor:'transparent', animation:'spin .8s linear infinite' }} />
       </div>
     )
+  }
+
+  // Standalone /about and /testing routes (always full-screen, clean outside Admin shell)
+  if (location.pathname === '/about') {
+    return <About standalone darkMode={darkMode} setDarkMode={setDarkMode} />
+  }
+  if (location.pathname === '/testing') {
+    return <TestingDocs standalone darkMode={darkMode} setDarkMode={setDarkMode} />
   }
 
   // Not logged in → Login page
@@ -128,13 +141,19 @@ export default function App() {
 
         {/* Secondary nav */}
         <nav className={s.nav} style={{ flex:'none' }}>
-          {NAV_SECONDARY.map(n => (
-            <NavLink key={n.to} to={n.to}
-              className={({ isActive }) => `${s.navItem} ${isActive ? s.navActive : ''}`}>
-              <span className={s.navIcon}>{n.icon}</span>
-              <span>{n.label}</span>
-            </NavLink>
-          ))}
+          {NAV_SECONDARY.map(n => {
+            const isDoc = n.to === '/about' || n.to === '/testing'
+            return (
+              <NavLink
+                key={n.to}
+                to={n.to}
+                {...(isDoc ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                className={({ isActive }) => `${s.navItem} ${isActive ? s.navActive : ''}`}>
+                <span className={s.navIcon}>{n.icon}</span>
+                <span>{n.label}</span>
+              </NavLink>
+            )
+          })}
         </nav>
 
         {/* Footer — hotel profile + sign out */}
@@ -172,6 +191,8 @@ export default function App() {
           <Route path="/analytics"     element={<Analytics />} />
           <Route path="/settings"      element={<Settings />} />
           <Route path="/hotel-profile" element={<HotelProfile />} />
+          <Route path="/about"         element={<About darkMode={darkMode} setDarkMode={setDarkMode} />} />
+          <Route path="/testing"       element={<TestingDocs darkMode={darkMode} setDarkMode={setDarkMode} />} />
         </Routes>
       </main>
 
@@ -244,6 +265,45 @@ export default function App() {
           })}
         </div>
       </aside>
+
+      {/* ── AURA Command floating FAB ───────────────────────────────────────── */}
+      <button
+        onClick={() => setCmdOpen(o => !o)}
+        title="AURA Command — AI Operations Assistant"
+        style={{
+          position: 'fixed', bottom: 28, right: 28, zIndex: 1100,
+          width: 52, height: 52, borderRadius: '50%',
+          background: cmdOpen
+            ? 'linear-gradient(135deg, #4C1D95, #6D28D9)'
+            : 'linear-gradient(135deg, #6D28D9, #7C3AED)',
+          border: 'none', cursor: 'pointer',
+          boxShadow: cmdOpen
+            ? '0 4px 24px rgba(124,58,237,0.7)'
+            : '0 4px 20px rgba(124,58,237,0.45)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          color: '#fff', transition: 'all .2s', transform: cmdOpen ? 'scale(1.08)' : 'scale(1)',
+        }}
+      >
+        {cmdOpen
+          ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          : <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2C12 2 13.5 8 18 9C13.5 10 12 16 12 16C12 16 10.5 10 6 9C10.5 8 12 2 12 2Z" fill="white" opacity="0.95"/>
+              <path d="M19 2C19 2 19.8 5 22 5.5C19.8 6 19 9 19 9C19 9 18.2 6 16 5.5C18.2 5 19 2 19 2Z" fill="white" opacity="0.6"/>
+            </svg>
+        }
+      </button>
+
+      {/* ── AURA Command panel (slide-in) ──────────────────────────────────── */}
+      {cmdOpen && (
+        <div style={{
+          position: 'fixed', bottom: 92, right: 28, zIndex: 1099,
+          width: 380, height: 580, borderRadius: 16,
+          boxShadow: '0 24px 64px rgba(0,0,0,0.35)',
+          overflow: 'hidden', animation: 'cmdSlideIn .2s ease',
+        }}>
+          <AuraCommand hotelId={HOTEL_ID} />
+        </div>
+      )}
 
     </div>
   )

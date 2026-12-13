@@ -5,6 +5,7 @@ import React, {
 import WaveVisualizer     from './components/WaveVisualizer'
 import ServicesScreen     from './components/ServicesScreen'
 import RequestsScreen     from './components/RequestsScreen'
+import ExploreScreen      from './components/ExploreScreen'
 import ChatWidget         from './components/ChatWidget'
 import { useGeminiLive }   from './hooks/useGeminiLive'
 import { useHotelConfig }  from './hooks/useHotelConfig'
@@ -216,7 +217,7 @@ function GuestApp() {
   const { config, loading } = useHotelConfig(HOTEL_ID)
   const [session, setSession]       = useState(() => loadSession() || autoSession())
   const [tab, setTab]               = useState('mira')       // 'requests' | 'mira' | 'services'
-  const [darkMode, setDarkMode]     = useState(() => localStorage.getItem('aura-theme') === 'dark')
+  const [darkMode, setDarkMode]     = useState(() => (IS_DEMO ? false : localStorage.getItem('aura-theme') === 'dark'))
   const [micEnabled, setMicEnabled] = useState(false)        // true after first mic grant
   const [messages, setMessages]     = useState(() => loadSavedMessages()) // persisted chat history [{role,text,id}]
   const [lastOrderId, setLastOrderId]   = useState(null)
@@ -322,7 +323,7 @@ function GuestApp() {
 
   /* dynamic content — inject rich widgets into chat stream */
   const WIDGET_TYPES = ['menu', 'spa_slots', 'spa_confirmed', 'order_confirmed',
-                        'ticket_created', 'info_card', 'tracking']
+                        'ticket_created', 'info_card', 'tracking', 'bill_preview']
   const handleDynamicContent = useCallback((content) => {
     // Track order / ticket / spa for status polling and Requests badge
     if (content.type === 'order_confirmed' && content.order?.id) {
@@ -480,20 +481,11 @@ function GuestApp() {
           )}
         </div>
         <div className={styles.topBadges}>
-          {!isStandalone && (
-            <button
-              className={styles.installBtn}
-              onClick={handleInstallClick}
-              title="Save AURA to your Home Screen (no QR rescan needed)"
-            >
-              + Add to Home
-            </button>
-          )}
           <span
             className={`${styles.statusPill} ${authMode === 'jwt' ? styles.pillVerified : ''}`}
             title={authMode === 'jwt' ? 'Cryptographically verified Room JWT' : 'Demo Room Mode'}
           >
-            {authMode === 'jwt' ? '🔒' : '🏨'} Rm {ROOM_NUMBER}
+            {authMode === 'jwt' ? '🔒' : '🏨'} Room {ROOM_NUMBER}
           </span>
           {latency?.ttfb_ms != null && (
             <span
@@ -503,6 +495,26 @@ function GuestApp() {
               ⚡ {latency.ttfb_ms}ms
             </span>
           )}
+          <button
+            className={styles.themeBtn}
+            onClick={() => setTab(tab === 'requests' ? 'mira' : 'requests')}
+            title="Live Requests"
+            style={{ position: 'relative' }}
+          >
+            <Ic s={17} c={ICONS.clip} />
+            {requestCount > 0 && (
+              <span style={{
+                position: 'absolute', top: -4, right: -4,
+                minWidth: 16, height: 16, borderRadius: 999,
+                background: '#EF4444', color: '#FFFFFF',
+                fontSize: 10, fontWeight: 800,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                padding: '0 4px',
+              }}>
+                {requestCount}
+              </span>
+            )}
+          </button>
           <button className={styles.themeBtn} onClick={() => setDarkMode(d => !d)}>
             <Ic s={17} c={darkMode ? ICONS.sun : ICONS.moon} />
           </button>
@@ -621,19 +633,38 @@ function GuestApp() {
         </div>
       )}
 
+      {/* ── EXPLORE TAB (Qloo Taste AI) ── */}
+      {tab === 'explore' && (
+        <div className={styles.fullTab}>
+          <div className={styles.tabScrollArea}>
+            <ExploreScreen
+              hotelId={HOTEL_ID}
+              roomNumber={ROOM_NUMBER}
+              roomToken={ROOM_TOKEN}
+              onAskMira={(title) => {
+                setTab('mira')
+                setTimeout(() => handleChip(`Tell me about ${title}`), 200)
+              }}
+            />
+          </div>
+        </div>
+      )}
+
       {/* ════════════════════════ BOTTOM NAV ════════════════════════ */}
       <nav className={styles.bottomNav}>
 
-        {/* Requests */}
+        {/* Explore (Qloo Taste AI) */}
         <button
-          className={`${styles.navItem} ${tab === 'requests' ? styles.navActive : ''}`}
-          onClick={() => setTab('requests')}
+          className={`${styles.navItem} ${tab === 'explore' ? styles.navActive : ''}`}
+          onClick={() => setTab('explore')}
         >
           <div className={styles.navIcon}>
-            <Ic s={22} c={ICONS.clip} />
-            {requestCount > 0 && <span className={styles.navBadge}>{requestCount}</span>}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+            </svg>
           </div>
-          <span>Requests</span>
+          <span>Explore</span>
         </button>
 
         {/* Mira (center) — 3 color modes: green speaking, red listening, purple idle */}

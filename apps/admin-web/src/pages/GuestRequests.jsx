@@ -3,13 +3,15 @@
  * Real-time feed of all guest requests with SLA tracking, staff assignment, and status management.
  */
 import React, { useState, useEffect, useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import {
   collection, query, orderBy, onSnapshot, doc, updateDoc, where
 } from 'firebase/firestore'
 import { db } from '../lib/firebase'
 import s from './GuestRequests.module.css'
 
-const HOTEL_ID = import.meta.env.VITE_HOTEL_ID || 'demo-hotel'
+const HOTEL_ID    = import.meta.env.VITE_HOTEL_ID || 'demo-hotel'
+const BACKEND_URL = import.meta.env.VITE_BACKEND_API_URL || import.meta.env.VITE_BACKEND_URL || 'https://aura-backend-us-sem5hyzlrq-uc.a.run.app'
 const SLA_THRESHOLD_MS = 15 * 60 * 1000 // 15 minutes
 
 /* ── SVG Icon wrapper ──────────────────────────────────────────────────────── */
@@ -112,8 +114,21 @@ export default function GuestRequests() {
   const [tickets, setTickets] = useState([])
   const [orders, setOrders]   = useState([])
   const [filter, setFilter]   = useState('all')
+  const [deptFilter, setDeptFilter] = useState('all')
   const [search, setSearch]   = useState('')
   const [now, setNow]         = useState(Date.now())
+  const [maintAlerts, setMaintAlerts]         = useState(null)   // { alerts, ai_summary }
+  const [maintExpanded, setMaintExpanded]     = useState(false)
+  const [maintLoading, setMaintLoading]       = useState(false)
+
+  // Fetch maintenance alerts once on mount
+  useEffect(() => {
+    setMaintLoading(true)
+    fetch(`${BACKEND_URL}/api/admin/maintenance-alerts?hotel_id=${HOTEL_ID}`)
+      .then(r => r.json())
+      .then(data => { setMaintAlerts(data); setMaintLoading(false) })
+      .catch(() => setMaintLoading(false))
+  }, [])
 
   // Tick every 30s for live age/SLA counters
   useEffect(() => {
@@ -158,6 +173,14 @@ export default function GuestRequests() {
   }, [tickets, orders, now])
 
   // ── Filter ──
+  const DEPT_FILTER_MAP = {
+    'f&b':          ['room_dining', 'f&b'],
+    'housekeeping': ['housekeeping', 'amenity_request'],
+    'maintenance':  ['maintenance'],
+    'front_desk':   ['front_desk', 'complaint', 'request_checkout'],
+    'spa':          ['spa', 'book_spa'],
+    'concierge':    ['concierge', 'taxi', 'airport_transfer', 'laundry', 'wake_up_call'],
+  }
   const filtered = useMemo(() => {
     let items = allItems
     if (filter === 'open')        items = items.filter(isOpen)
@@ -166,6 +189,15 @@ export default function GuestRequests() {
     if (['room_dining', 'housekeeping', 'maintenance', 'amenity_request'].includes(filter)) {
       items = items.filter(i => i.type === filter)
     }
+    // Department filter
+    if (deptFilter !== 'all') {
+      const deptTypes = DEPT_FILTER_MAP[deptFilter] || []
+      items = items.filter(i =>
+        (i.department && i.department.toLowerCase() === deptFilter) ||
+        deptTypes.includes((i.type || '').toLowerCase()) ||
+        deptTypes.includes((i.issue_type || '').toLowerCase())
+      )
+    }
     if (search.trim()) {
       const q = search.toLowerCase()
       items = items.filter(i =>
@@ -173,7 +205,7 @@ export default function GuestRequests() {
       )
     }
     return items
-  }, [allItems, filter, search])
+  }, [allItems, filter, deptFilter, search])
 
   // ── Stats ──
   const stats = useMemo(() => {
@@ -225,6 +257,60 @@ export default function GuestRequests() {
         </div>
       </div>
 
+      {/* Maintenance Alert Banner */}
+      {!maintLoading && maintAlerts && maintAlerts.alerts && maintAlerts.alerts.length > 0 && (
+        <div style={{
+          margin: '0 0 10px',
+          background: 'rgba(37,99,235,.08)',
+          border: '1px solid rgba(37,99,235,.25)',
+          borderRadius: 10,
+          overflow: 'hidden',
+        }}>
+          <button
+            onClick={() => setMaintExpanded(e => !e)}
+            style={{
+              width: '100%', background: 'none', border: 'none', cursor: 'pointer',
+              padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8, textAlign: 'left',
+            }}
+          >
+            <span style={{ fontSize: 14 }}>🔧</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: '#2563EB', flex: 1 }}>
+              Preventive Maintenance — {maintAlerts.alerts.length} alert{maintAlerts.alerts.length > 1 ? 's' : ''} detected
+            </span>
+            <span style={{ fontSize: 11, color: '#2563EB' }}>{maintExpanded ? '▲ Hide' : '▼ Show'}</span>
+          </button>
+          {maintExpanded && (
+            <div style={{ padding: '0 14px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {maintAlerts.ai_summary && (
+                <div style={{ fontSize: 11, color: 'var(--dim)', fontStyle: 'italic', marginBottom: 4 }}>
+                  ✦ {maintAlerts.ai_summary}
+                </div>
+              )}
+              {maintAlerts.alerts.map((alert, i) => (
+                <div key={i} style={{
+                  padding: '8px 12px',
+                  borderRadius: 8,
+                  background: alert.severity === 'high' ? 'rgba(239,68,68,.08)' : 'rgba(245,158,11,.08)',
+                  border: `1px solid ${alert.severity === 'high' ? 'rgba(239,68,68,.2)' : 'rgba(245,158,11,.2)'}`,
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+                    <span style={{
+                      fontSize: 9, fontWeight: 800, padding: '1px 6px', borderRadius: 4,
+                      background: alert.severity === 'high' ? 'rgba(239,68,68,.15)' : 'rgba(245,158,11,.15)',
+                      color: alert.severity === 'high' ? '#EF4444' : '#F59E0B',
+                      textTransform: 'uppercase',
+                    }}>{alert.severity}</span>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)' }}>{alert.title}</span>
+                  </div>
+                  <div style={{ fontSize: 11, color: 'var(--dim)' }}>{alert.description}</div>
+                  <div style={{ fontSize: 10, color: '#2563EB', marginTop: 3 }}>→ {alert.recommendation}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Stats Row */}
       <div className={s.statsRow}>
         <StatCard label="Open Requests" value={stats.openCount} accent={stats.openCount > 0 ? '#C9956C' : 'var(--primary)'} />
@@ -233,7 +319,7 @@ export default function GuestRequests() {
         <StatCard label="Avg Response" value={stats.avgResp} accent="var(--primary)" />
       </div>
 
-      {/* Filter Chips */}
+      {/* Status Filter Chips */}
       <div className={s.filtersRow}>
         {FILTERS.map(f => (
           <button
@@ -309,6 +395,15 @@ function RequestCard({ item, isBreach }) {
         <div className={s.cardDesc}>{description}</div>
 
         <div className={s.cardMeta}>
+          {/* Department badge */}
+          {(item.department || item.issue_type) && (() => {
+            const dept = (item.department || item.issue_type || '').toLowerCase()
+            const DEPT_COLORS = { 'f&b': '#D97706', 'room_dining': '#D97706', housekeeping: '#059669', maintenance: '#2563EB', spa: '#7C3AED', front_desk: '#6B7280', concierge: '#0891B2', security: '#DC2626' }
+            const DEPT_LABELS = { 'f&b': 'F&B', 'room_dining': 'F&B', housekeeping: 'Housekeeping', maintenance: 'Maintenance', spa: 'Spa', front_desk: 'Front Desk', concierge: 'Concierge', security: 'Security' }
+            const col = DEPT_COLORS[dept] || 'var(--primary)'
+            const lbl = DEPT_LABELS[dept] || dept
+            return <span className={s.badge} style={{ background: col + '18', color: col, borderColor: col + '40' }}>{lbl}</span>
+          })()}
           {/* Priority badge (not for orders) */}
           {!isOrder && item.priority && (
             <span className={s.badge} style={{ background: prioCfg.bg, color: prioCfg.color }}>

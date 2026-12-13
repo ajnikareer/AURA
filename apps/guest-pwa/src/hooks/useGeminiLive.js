@@ -102,8 +102,9 @@ export function useGeminiLive({
   const activeTurnRef   = useRef(null)
   const firstChunkRef   = useRef(false)
   const isSpeakingRef   = useRef(false)
-  const lastSpeechAtRef = useRef(0)
-  const silenceTimerRef = useRef(null)
+  const lastSpeechAtRef    = useRef(0)
+  const silenceTimerRef    = useRef(null)
+  const lastPlaybackEndRef = useRef(0)
 
   const updateState = useCallback((s) => {
     stateRef.current = s
@@ -137,6 +138,7 @@ export function useGeminiLive({
       const now = ctx.currentTime
       const startAt = Math.max(now + 0.01, nextPlayTime)
       nextPlayTime = startAt + buf.duration
+      lastPlaybackEndRef.current = performance.now() + (startAt - now + buf.duration) * 1000
 
       activeSources.add(source)
       source.onended = () => {
@@ -153,6 +155,7 @@ export function useGeminiLive({
       }
       activeSources.clear()
       nextPlayTime = 0
+      lastPlaybackEndRef.current = 0
     }
 
     return { play, stop, ctx }
@@ -208,7 +211,7 @@ export function useGeminiLive({
     }
 
     if (!hasGreetedRef.current) {
-      if (playerRef.current?.ctx?.state === 'running') {
+      if (playerRef.current?.ctx?.state === 'running' && micActiveRef.current) {
         hasGreetedRef.current = true
         pendingGreetRef.current = false
         ws.send(JSON.stringify({
@@ -495,10 +498,10 @@ export function useGeminiLive({
     for (let i = 0; i < pcmFloat.length; i++) sum += pcmFloat[i] * pcmFloat[i]
     const rms = Math.sqrt(sum / pcmFloat.length)
 
-    // Track speech end solely for TTFB telemetry
+    // Track speech end solely for TTFB telemetry (ignore speaker bleed while Mira speaks)
     const now = performance.now()
-    if (rms > 0.014) {
-      if (!isSpeakingRef.current) t0Ref.current = null
+    if (stateRef.current !== 'speaking' && rms > 0.018) {
+      t0Ref.current = null
       isSpeakingRef.current = true
       lastSpeechAtRef.current = now
       if (silenceTimerRef.current) {
@@ -510,14 +513,14 @@ export function useGeminiLive({
         isSpeakingRef.current = false
         silenceTimerRef.current = null
         if (stateRef.current !== 'speaking') {
-          t0Ref.current = lastSpeechAtRef.current || performance.now()
+          t0Ref.current = performance.now()
           firstChunkRef.current = false
         }
-      }, 200)
+      }, 220)
     }
 
     // Only zero out soft speakerphone bleed while Mira is actively speaking;
-    // when listening, stream 100% of raw mic audio so Gemini's native VAD never misses a syllable!
+    // when listening, stream 100% of raw mic audio so voice barge-in works naturally
     let b64
     if (stateRef.current === 'speaking' && rms <= 0.05) {
       b64 = SILENCE_B64
@@ -550,15 +553,17 @@ export function useGeminiLive({
       try { await playerRef.current.ctx.resume() } catch {}
     }
 
-    if (pendingGreetRef.current && !hasGreetedRef.current && directReadyRef.current && wsRef.current?.readyState === WebSocket.OPEN) {
-      hasGreetedRef.current = true
-      pendingGreetRef.current = false
-      wsRef.current.send(JSON.stringify({
-        clientContent: {
-          turns: [{ role: 'user', parts: [{ text: '[SESSION_START]' }] }],
-          turnComplete: true,
-        },
-      }))
+    const triggerPendingGreet = () => {
+      if (pendingGreetRef.current && !hasGreetedRef.current && directReadyRef.current && wsRef.current?.readyState === WebSocket.OPEN) {
+        hasGreetedRef.current = true
+        pendingGreetRef.current = false
+        wsRef.current.send(JSON.stringify({
+          clientContent: {
+            turns: [{ role: 'user', parts: [{ text: '[SESSION_START]' }] }],
+            turnComplete: true,
+          },
+        }))
+      }
     }
 
     if (micActiveRef.current && stateRef.current === 'speaking') {
@@ -637,6 +642,8 @@ export function useGeminiLive({
       if (stateRef.current !== 'speaking') {
         updateState('listening')
       }
+      // Wait 250ms after getUserMedia so Android audio-route switch finishes before greeting plays
+      setTimeout(triggerPendingGreet, 250)
       return true
     } catch (err) {
       console.error('Mic error:', err)
@@ -673,16 +680,21 @@ export function useGeminiLive({
       startListening()
       return
     }
-    const next = !mutedRef.current
-    mutedRef.current = next
-    setIsMuted(next)
-    if (!next && stateRef.current === 'speaking') {
+    // Tapping Mira Orb while she is speaking triggers instant <1ms barge-in and stays listening
+    if (stateRef.current === 'speaking') {
       turnEpochRef.current += 1
       playerRef.current?.stop()
+      mutedRef.current = false
+      setIsMuted(false)
       if (modeRef.current === 'proxy') {
         wsRef.current?.send(JSON.stringify({ type: 'barge_in' }))
       }
+      updateState('listening')
+      return
     }
+    const next = !mutedRef.current
+    mutedRef.current = next
+    setIsMuted(next)
     updateState(next ? 'ready' : 'listening')
   }, [startListening, updateState])
 

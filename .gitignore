@@ -22,4 +22,6 @@ web-build/
 docs/
 .env.production
 *.docx
-AURA_Prototype_Deck.pdf
+demo_recordings/
+*.mp4
+*.webm

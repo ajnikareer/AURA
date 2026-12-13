@@ -5,6 +5,7 @@
 import React, { useState, useEffect } from 'react'
 import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase'
+import ImportModal from '../components/ImportModal'
 import s from './Services.module.css'
 
 const HOTEL_ID = import.meta.env.VITE_HOTEL_ID || 'demo-hotel'
@@ -340,6 +341,8 @@ export default function Services() {
   const [customServices, setCustomServices] = useState([])
   const [saved,          setSaved]          = useState(false)
   const [loaded,         setLoaded]         = useState(false)
+  const [showImport,     setShowImport]     = useState(false)
+  const [showPresets,    setShowPresets]    = useState(false)
 
   useEffect(() => {
     getDoc(doc(db, 'hotels', HOTEL_ID)).then(snap => {
@@ -387,9 +390,35 @@ export default function Services() {
   return (
     <div className={s.page}>
       <div className={s.pageHeader}>
-        <h1>Services</h1>
-        <div className={s.headerSub}>Configure your hotel's services — guests can explore these in the app</div>
+        <div>
+          <h1>Services</h1>
+          <div className={s.headerSub}>Configure your hotel's services — guests can explore these in the app</div>
+        </div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button onClick={() => setShowPresets(p => !p)} className={s.testBtn}>
+            {showPresets ? 'Hide Templates' : 'Standard Templates (10)'}
+          </button>
+          <button onClick={() => setShowImport(true)} style={{ background: 'linear-gradient(135deg,#6D28D9,#7C3AED)', color: '#fff', border: 'none', borderRadius: 8, padding: '8px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+            ✦ AI Import
+          </button>
+        </div>
       </div>
+      {showImport && (
+        <ImportModal
+          target="services"
+          onClose={() => setShowImport(false)}
+          onCommit={() => {
+            setShowImport(false)
+            getDoc(doc(db, 'hotels', HOTEL_ID)).then(snap => {
+              if (snap.exists()) {
+                const d = snap.data()
+                setServices(d.services || {})
+                setCustomServices(d.custom_services || [])
+              }
+            }).catch(() => {})
+          }}
+        />
+      )}
 
       <div className={s.sectionLabel}>
         Hotel Services &amp; Compendium
@@ -399,16 +428,30 @@ export default function Services() {
         Tell Aura about your hotel's facilities and services. Guests can ask "What's the WiFi password?", "When does the pool close?", "How do I book a spa appointment?" — Aura answers using exactly what you configure here.
       </div>
 
-      <div className={s.svcGrid}>
-        {PRESET_SERVICES.map(preset => (
-          <ServiceCard
-            key={preset.id}
-            preset={preset}
-            data={services?.[preset.id]}
-            onChange={data => setService(preset.id, data)}
-          />
-        ))}
-      </div>
+      {(() => {
+        const visiblePresets = showPresets
+          ? PRESET_SERVICES
+          : PRESET_SERVICES.filter(p => services?.[p.id]?.enabled)
+        if (visiblePresets.length === 0 && customServices.length === 0) {
+          return (
+            <div style={{ padding: '28px 20px', textAlign: 'center', background: 'var(--bg2)', border: '1px dashed var(--border)', borderRadius: 12, marginBottom: 18, color: 'var(--dim)', fontSize: 13 }}>
+              No services configured yet. Use <strong>✦ AI Import</strong>, click <strong>Standard Templates (10)</strong>, or add a custom service below.
+            </div>
+          )
+        }
+        return (
+          <div className={s.svcGrid}>
+            {visiblePresets.map(preset => (
+              <ServiceCard
+                key={preset.id}
+                preset={preset}
+                data={services?.[preset.id]}
+                onChange={data => setService(preset.id, data)}
+              />
+            ))}
+          </div>
+        )
+      })()}
 
       <div className={s.customSvcHeader}>
         <div className={s.customSvcTitle}>Custom Services</div>

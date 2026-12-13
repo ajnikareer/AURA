@@ -8,6 +8,7 @@ import {
   collection, onSnapshot, doc, updateDoc, addDoc, serverTimestamp
 } from 'firebase/firestore'
 import { db } from '../lib/firebase'
+import ImportModal from '../components/ImportModal'
 import styles from './Menu.module.css'
 
 const HOTEL_ID   = import.meta.env.VITE_HOTEL_ID || 'demo-hotel'
@@ -22,6 +23,7 @@ const EMPTY_ITEM = {
 export default function Menu() {
   const [items, setItems]           = useState([])
   const [category, setCategory]     = useState('all')
+  const [showImport, setShowImport] = useState(false)
   const [showForm, setShowForm]     = useState(false)
   const [editId, setEditId]         = useState(null)
   const [form, setForm]             = useState(EMPTY_ITEM)
@@ -104,8 +106,14 @@ export default function Menu() {
           <h1 className={styles.title}>Menu Management</h1>
           <p className={styles.sub}>{available} of {items.length} items available</p>
         </div>
-        <button className={styles.addBtn} onClick={openAdd}>+ Add Item</button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button onClick={() => setShowImport(true)} style={{ background: 'linear-gradient(135deg,#6D28D9,#7C3AED)', color: '#fff', border: 'none', borderRadius: 8, padding: '8px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
+            ✦ AI Import
+          </button>
+          <button className={styles.addBtn} onClick={openAdd}>+ Add Item</button>
+        </div>
       </div>
+      {showImport && <ImportModal target="menu" onClose={() => setShowImport(false)} onCommit={() => setShowImport(false)} />}
 
       {/* Category tabs */}
       <div className={styles.tabs}>

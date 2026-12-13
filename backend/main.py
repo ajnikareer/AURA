@@ -30,7 +30,7 @@ if not firebase_admin._apps:
 
 db = fs_admin.client()
 
-from routers import guest_ws, admin_chat, orders, tickets, hotels, auth, kds, kds_voice, admin_voice, staff
+from routers import guest_ws, admin_chat, orders, tickets, hotels, auth, kds, kds_voice, admin_voice, staff, onboarding, qloo
 from routers.kds import ws_router as kds_ws_router
 import mcp_server
 
@@ -66,6 +66,8 @@ async def preload_cache():
         print(f"[AURA Startup Cache] {e}")
 app.include_router(admin_voice.router)                  # WS  /ws/admin-voice (Admin Gemini Live)
 app.include_router(staff.router,      prefix='/api/admin')  # POST /api/admin/staff
+app.include_router(onboarding.router, prefix='/api/admin')  # POST /api/admin/import-parse|commit
+app.include_router(qloo.router)                               # GET  /api/guest/qloo-curate
 
 @app.get('/api/health')
 async def health():

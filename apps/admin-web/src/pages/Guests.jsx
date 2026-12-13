@@ -4,8 +4,29 @@ import { db } from '../lib/firebase'
 import { mintSignedGuestUrl } from '../lib/roomToken'
 import s from './Guests.module.css'
 
-const HOTEL_ID   = import.meta.env.VITE_HOTEL_ID || 'demo-hotel'
-const GUEST_BASE = import.meta.env.VITE_GUEST_PWA_URL || 'https://aura-guest.web.app'
+const HOTEL_ID    = import.meta.env.VITE_HOTEL_ID || 'demo-hotel'
+const GUEST_BASE  = import.meta.env.VITE_GUEST_PWA_URL || 'https://aura-guest.web.app'
+const BACKEND_URL = import.meta.env.VITE_BACKEND_API_URL || import.meta.env.VITE_BACKEND_URL || 'https://aura-backend-us-sem5hyzlrq-uc.a.run.app'
+
+const SENTIMENT_STYLES = {
+  Positive:   { bg: 'rgba(16,185,129,.15)',  color: '#10B981', label: '😊 Positive' },
+  Neutral:    { bg: 'rgba(100,116,139,.15)', color: '#64748B', label: '😐 Neutral'  },
+  Frustrated: { bg: 'rgba(239,68,68,.15)',   color: '#EF4444', label: '😤 Frustrated' },
+}
+
+function SentimentBadge({ sentiment }) {
+  if (!sentiment) return null
+  const st = SENTIMENT_STYLES[sentiment] || SENTIMENT_STYLES.Neutral
+  return (
+    <span style={{
+      fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 20,
+      background: st.bg, color: st.color, border: `1px solid ${st.color}40`,
+      whiteSpace: 'nowrap',
+    }}>
+      {st.label}
+    </span>
+  )
+}
 
 const OCCASIONS = ['None', 'Anniversary', 'Birthday', 'Honeymoon', 'Business Trip', 'Family Vacation', 'Other']
 const DIETARY_OPTIONS = ['Vegetarian', 'Vegan', 'Jain', 'Gluten-Free', 'Halal', 'No Onion/Garlic']
@@ -27,6 +48,7 @@ export default function Guests() {
   const [showQR, setShowQR]         = useState(false)
   const [msg, setMsg]               = useState('')
   const [sessions, setSessions]     = useState([])
+  const [analyzing, setAnalyzing]   = useState(false)
 
   useEffect(() => {
     return onSnapshot(
@@ -90,6 +112,32 @@ export default function Guests() {
       setMsg('Error: ' + e.message)
     }
     setSaving(false)
+  }
+
+  async function analyzeSentiment(roomId, sessionId) {
+    setAnalyzing(true)
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/guest/session-summary`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hotel_id: HOTEL_ID, room_id: roomId, session_id: sessionId || null }),
+      })
+      const data = await res.json()
+      // Refresh sessions list to show new sentiment
+      const sessionsSnap = await getDocs(collection(db, 'hotels', HOTEL_ID, 'rooms', roomId, 'sessions'))
+      const sess = sessionsSnap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => new Date(b.checked_in_at) - new Date(a.checked_in_at))
+      setSessions(sess)
+      if (data.sentiment === 'Frustrated') {
+        setMsg(`⚠ Frustrated guest detected: ${data.summary}`)
+      } else {
+        setMsg(`Sentiment: ${data.sentiment} — ${data.summary}`)
+      }
+    } catch (e) {
+      setMsg('Sentiment analysis failed: ' + e.message)
+    }
+    setAnalyzing(false)
   }
 
   async function handleCheckOut() {
@@ -301,20 +349,70 @@ export default function Guests() {
                 </div>
               )}
 
+              {/* Frustrated Guest Alert Banner */}
+              {sessions.some(sess => sess.active && sess.sentiment === 'Frustrated') && (
+                <div style={{
+                  margin: '12px 0 0',
+                  padding: '10px 14px',
+                  background: 'rgba(239,68,68,.12)',
+                  border: '1px solid rgba(239,68,68,.35)',
+                  borderRadius: 10,
+                  display: 'flex', alignItems: 'flex-start', gap: 8,
+                }}>
+                  <span style={{ fontSize: 16 }}>⚠</span>
+                  <div>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: '#EF4444', marginBottom: 2 }}>Frustrated Guest — Needs Attention</div>
+                    <div style={{ fontSize: 11, color: 'var(--dim)' }}>
+                      {sessions.find(s => s.active && s.sentiment === 'Frustrated')?.summary || 'Guest has expressed frustration'}
+                    </div>
+                    {sessions.find(s => s.active && s.sentiment === 'Frustrated')?.unresolved_issues?.length > 0 && (
+                      <div style={{ fontSize: 10, color: '#EF4444', marginTop: 4 }}>
+                        Unresolved: {sessions.find(s => s.active && s.sentiment === 'Frustrated').unresolved_issues.join(' · ')}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Stay History */}
               {sessions.length > 0 && (
                 <div className={s.stayHistory}>
-                  <div className={s.historyTitle}>Stay History</div>
+                  <div className={s.historyTitle} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span>Stay History</span>
+                    <button
+                      onClick={() => analyzeSentiment(selected, sessions.find(s => s.active)?.id)}
+                      disabled={analyzing}
+                      style={{
+                        background: 'linear-gradient(135deg,#6D28D9,#7C3AED)',
+                        color: '#fff', border: 'none', borderRadius: 7,
+                        padding: '4px 10px', fontSize: 10, fontWeight: 700,
+                        cursor: analyzing ? 'wait' : 'pointer', opacity: analyzing ? 0.7 : 1,
+                      }}
+                    >
+                      {analyzing ? '✦ Analyzing…' : '✦ Analyze Sentiment'}
+                    </button>
+                  </div>
                   {sessions.map(sess => (
                     <div key={sess.id} className={s.historyRow}>
                       <div className={s.historyGuest}>
                         <span className={s.historyName}>{sess.guest_name || 'Unknown Guest'}</span>
                         {sess.active && <span className={s.activeBadge}>Active</span>}
+                        <SentimentBadge sentiment={sess.sentiment} />
                       </div>
                       <div className={s.historyDates}>
                         Checked in: {sess.checked_in_at ? new Date(sess.checked_in_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
                         {sess.check_out && ` · Out: ${new Date(sess.check_out).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`}
                       </div>
+                      {sess.summary && (
+                        <div style={{ fontSize: 10, color: 'var(--dim)', marginTop: 2, fontStyle: 'italic' }}>
+                          {sess.summary}
+                        </div>
+                      )}
+                      {sess.unresolved_issues?.length > 0 && (
+                        <div style={{ fontSize: 10, color: '#F59E0B', marginTop: 2 }}>
+                          Unresolved: {sess.unresolved_issues.join(' · ')}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

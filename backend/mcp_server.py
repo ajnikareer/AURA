@@ -189,6 +189,14 @@ MCP_TOOL_DEFINITIONS = [
             },
         },
     },
+    {
+        "name": "get_bill_preview",
+        "description": "Show the guest an itemized preview of all charges on their room bill so far: food orders, spa bookings, and any other services. Call when guest asks 'what's my bill?', 'how much have I spent?', 'show me my charges', or similar.",
+        "parameters": {
+            "type": "object",
+            "properties": {},
+        },
+    },
 ]
 
 

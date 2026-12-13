@@ -8,6 +8,7 @@ import {
 } from 'firebase/firestore'
 import { db } from '../lib/firebase'
 import { mintSignedGuestUrl } from '../lib/roomToken'
+import ImportModal from '../components/ImportModal'
 import s from './Rooms.module.css'
 
 const HOTEL_ID   = import.meta.env.VITE_HOTEL_ID || 'demo-hotel'
@@ -83,6 +84,7 @@ const EMPTY_ROOM     = { room_number: '', floor: 1, category_id: '' }
 /* ═══════ MAIN COMPONENT ═══════ */
 export default function Rooms() {
   const [rooms, setRooms]           = useState([])
+  const [showImport, setShowImport] = useState(false)
   const [categories, setCategories] = useState([])
   const [expanded, setExpanded]     = useState({})       // categoryId → bool
   const [modal, setModal]           = useState(null)      // null | 'addCategory' | 'editCategory' | 'addRoom' | 'editRoom' | 'qr'
@@ -251,8 +253,11 @@ export default function Rooms() {
         </div>
       </div>
 
-      {/* ── 3 Top Action Buttons ── */}
+      {/* ── Top Action Buttons ── */}
       <div className={s.actionRow}>
+        <button onClick={() => setShowImport(true)} style={{ background: 'linear-gradient(135deg,#6D28D9,#7C3AED)', color: '#fff', border: 'none', borderRadius: 8, padding: '8px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
+          ✦ AI Import
+        </button>
         <button className={s.btnPrimary} onClick={openAddCategory}>
           <LayersIcon width={14} height={14} /> Add Room Category
         </button>
@@ -263,6 +268,7 @@ export default function Rooms() {
           <PrintIcon width={14} height={14} /> Print QR Codes
         </button>
       </div>
+      {showImport && <ImportModal target="rooms" onClose={() => setShowImport(false)} onCommit={() => setShowImport(false)} />}
 
       {/* ── Categories + Rooms ── */}
       <div className={s.catList}>

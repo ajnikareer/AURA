@@ -21,7 +21,7 @@ router = APIRouter()
 db     = firestore.client()
 
 genai.configure(api_key=os.getenv('GOOGLE_API_KEY'))
-model = genai.GenerativeModel('gemini-2.5-flash')
+model = genai.GenerativeModel('gemini-3.5-flash-lite')
 
 
 class ChatRequest(BaseModel):
@@ -173,10 +173,15 @@ async def admin_chat(req: ChatRequest):
 
     system_prompt = build_admin_system_prompt(config, req.user_name)
 
-    # Build chat history
+    # Build chat history with per-request system_instruction & tools
     history = req.history or []
 
-    chat = model.start_chat(history=history)
+    req_model = genai.GenerativeModel(
+        'gemini-3.5-flash-lite',
+        system_instruction=system_prompt,
+        tools=ADMIN_TOOLS,
+    )
+    chat = req_model.start_chat(history=history)
 
     response = chat.send_message(
         req.message,
@@ -184,8 +189,6 @@ async def admin_chat(req: ChatRequest):
             temperature=0.3,
             max_output_tokens=512,
         ),
-        tools=ADMIN_TOOLS,
-        system_instruction=system_prompt,
     )
 
     reply_text   = ''
@@ -211,13 +214,21 @@ async def admin_chat(req: ChatRequest):
                     )
                 ])
             )
-            reply_text = follow_up.text
+            for cand in getattr(follow_up, 'candidates', []) or []:
+                for fp in getattr(getattr(cand, 'content', None), 'parts', []) or []:
+                    if getattr(fp, 'text', None):
+                        reply_text += fp.text
 
         elif hasattr(part, 'text') and part.text:
             reply_text += part.text
 
     if not reply_text:
-        reply_text = response.text or 'Done.'
+        for cand in getattr(response, 'candidates', []) or []:
+            for rp in getattr(getattr(cand, 'content', None), 'parts', []) or []:
+                if getattr(rp, 'text', None):
+                    reply_text += rp.text
+        if not reply_text:
+            reply_text = 'Done.'
 
     return ChatResponse(reply=reply_text, tool_executed=tool_executed, data=tool_data)
 
@@ -241,9 +252,23 @@ async def execute_admin_tool(name: str, args: dict, hotel_id: str) -> dict:
         elif name == 'get_active_tickets':
             q = db.collection('hotels').document(hotel_id).collection('tickets')
             status = args.get('status', 'open')
-            docs = q.where('status', '==', status).order_by('created_at', direction='DESCENDING').limit(20).stream()
-            tickets = [{'id': d.id, **d.to_dict()} for d in docs]
-            return {'tickets': tickets, 'count': len(tickets)}
+            docs = q.where('status', '==', status).stream()
+            tickets = []
+            for d in docs:
+                td = d.to_dict()
+                created = td.get('created_at')
+                tickets.append({
+                    'id': d.id,
+                    'room_id': td.get('room_id', ''),
+                    'category': td.get('category', td.get('type', '')),
+                    'department': td.get('department', ''),
+                    'description': td.get('description', ''),
+                    'status': td.get('status', ''),
+                    'priority': td.get('priority', 'normal'),
+                    'created_at': str(created) if created else '',
+                })
+            tickets.sort(key=lambda x: x.get('created_at', ''), reverse=True)
+            return {'tickets': tickets[:20], 'count': len(tickets)}
 
         elif name == 'check_in_guest':
             room_ref = db.collection('hotels').document(hotel_id).collection('rooms').document(args['room_number'])

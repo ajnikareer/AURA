@@ -479,35 +479,36 @@
   position: fixed; inset: 0;
   display: flex; align-items: center; justify-content: center;
   padding: 24px;
-  background: linear-gradient(160deg, #1E0A4A 0%, #0D0A1A 100%);
-  color: #EDE9FE;
+  background: radial-gradient(circle at 12% 10%, rgba(167,139,250,0.28), transparent 42%),
+              linear-gradient(160deg, #F8F6FC 0%, #EDE9FE 100%);
+  color: #1A1426;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
 }
 .qrGateCard {
-  max-width: 360px; width: 100%;
-  background: rgba(45, 27, 105, 0.55);
-  border: 1px solid rgba(167, 139, 250, 0.22);
+  max-width: 370px; width: 100%;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(124, 58, 237, 0.16);
   border-radius: 28px;
   padding: 32px 24px;
   text-align: center;
   backdrop-filter: blur(18px);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 20px 50px rgba(109, 40, 217, 0.14);
 }
 .qrLogo {
   width: 64px; height: 64px; border-radius: 20px;
   margin: 0 auto 16px;
-  background: linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%);
+  background: linear-gradient(135deg, #6D28D9 0%, #A78BFA 100%);
   display: flex; align-items: center; justify-content: center;
   font-size: 32px; font-weight: 800; color: #fff;
-  box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5);
+  box-shadow: 0 10px 26px rgba(109, 40, 217, 0.30);
 }
 .qrTitle {
   margin: 0 0 8px;
-  font-size: 22px; font-weight: 700; color: #fff;
+  font-size: 22px; font-weight: 800; color: #1A1426;
 }
 .qrSub {
   margin: 0 0 18px;
-  font-size: 13px; line-height: 1.55; color: #C4B5FD;
+  font-size: 13px; line-height: 1.55; color: #574F68;
 }
 .qrFeatures {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
@@ -516,20 +517,20 @@
 .qrFeatures span {
   font-size: 11px; font-weight: 600;
   padding: 5px 10px; border-radius: 999px;
-  background: rgba(167, 139, 250, 0.14);
-  border: 1px solid rgba(167, 139, 250, 0.25);
-  color: #EDE9FE;
+  background: rgba(124, 58, 237, 0.08);
+  border: 1px solid rgba(124, 58, 237, 0.18);
+  color: #5B21B6;
 }
 .qrNotice {
-  background: rgba(13, 10, 26, 0.55);
-  border: 1px solid rgba(167, 139, 250, 0.2);
+  background: #F5F3FF;
+  border: 1px solid rgba(124, 58, 237, 0.16);
   border-radius: 16px;
   padding: 14px 16px;
-  font-size: 12px; line-height: 1.5; color: #DDD6FE;
+  font-size: 12px; line-height: 1.5; color: #4A415C;
 }
 .qrNotice strong {
   display: block; margin-bottom: 4px;
-  font-size: 13px; color: #fff;
+  font-size: 13px; color: #1A1426;
 }
 .qrNotice p { margin: 0; }
 .qrDemoBtn {
@@ -537,13 +538,13 @@
   width: 100%;
   padding: 12px 16px;
   border-radius: 14px;
-  border: 1px solid rgba(167, 139, 250, 0.35);
-  background: linear-gradient(135deg, #7C3AED 0%, #9333EA 100%);
+  border: none;
+  background: linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%);
   color: #fff;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.4);
+  box-shadow: 0 8px 22px rgba(109, 40, 217, 0.30);
   transition: transform 0.15s ease, opacity 0.15s ease;
 }
 .qrDemoBtn:active { transform: scale(0.98); }
@@ -552,8 +553,7 @@
   margin: 12px 0 0;
   font-size: 11px;
   line-height: 1.45;
-  color: #A78BFA;
-  opacity: 0.9;
+  color: #6B7280;
 }
 .installBtn:active {
   transform: scale(0.96);

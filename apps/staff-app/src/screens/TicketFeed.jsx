@@ -48,11 +48,30 @@ const ICONS = {
 const FILTERS = ['All', 'Open', 'In Progress', 'Resolved']
 
 export default function TicketFeed({ navigation, darkMode, toggleDark, staffName }) {
-  const [tickets, setTickets] = useState([])
-  const [now, setNow]         = useState(Date.now())
-  const [filter, setFilter]   = useState('All')
+  const [tickets, setTickets]         = useState([])
+  const [now, setNow]                 = useState(Date.now())
+  const [filter, setFilter]           = useState('All')
+  const [showHandover, setShowHandover] = useState(false)
+  const [handoverBrief, setHandoverBrief] = useState(null)
+  const [handoverLoading, setHandoverLoading] = useState(false)
 
   const C = darkMode ? DARK : LIGHT
+  const BACKEND_URL = (typeof process !== 'undefined' ? process.env.EXPO_PUBLIC_BACKEND_URL : null) || 'https://aura-backend-us-sem5hyzlrq-uc.a.run.app'
+
+  const fetchHandover = async () => {
+    setHandoverLoading(true)
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/admin/handover-brief?hotel_id=${HOTEL_ID}`, { method: 'POST' })
+      const data = await res.json()
+      setHandoverBrief(data)
+      setShowHandover(true)
+    } catch (e) {
+      setHandoverBrief({ brief: `Could not generate brief: ${e.message}`, stats: {} })
+      setShowHandover(true)
+    } finally {
+      setHandoverLoading(false)
+    }
+  }
 
   useEffect(() => {
     const q = query(
@@ -136,6 +155,15 @@ export default function TicketFeed({ navigation, darkMode, toggleDark, staffName
           )}
           <TouchableOpacity
             style={[styles.darkToggle, { backgroundColor: C.bg3, borderColor: C.border }]}
+            onPress={fetchHandover}
+            activeOpacity={0.7}
+            accessibilityLabel="Shift Handover"
+            disabled={handoverLoading}
+          >
+            <Text style={{ fontSize: 14 }}>{handoverLoading ? '⏳' : '📋'}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.darkToggle, { backgroundColor: C.bg3, borderColor: C.border }]}
             onPress={toggleDark}
             activeOpacity={0.7}
             accessibilityLabel="Toggle theme"
@@ -206,6 +234,49 @@ export default function TicketFeed({ navigation, darkMode, toggleDark, staffName
           </View>
         }
       />
+
+      {/* ── Shift Handover Modal ── */}
+      {showHandover && handoverBrief && (
+        <View style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'flex-end' }}>
+          <View style={{ backgroundColor: C.bg2, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 24, maxHeight: '80%' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+              <Text style={{ fontSize: 16, fontWeight: '700', color: C.text }}>📋 Shift Handover Brief</Text>
+              <TouchableOpacity onPress={() => setShowHandover(false)}>
+                <Text style={{ fontSize: 20, color: C.dim }}>✕</Text>
+              </TouchableOpacity>
+            </View>
+            {handoverBrief.stats && (
+              <View style={{ flexDirection: 'row', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
+                {[
+                  { label: 'Open', value: handoverBrief.stats.open_tickets, color: '#EF4444' },
+                  { label: 'Resolved', value: handoverBrief.stats.resolved, color: '#10B981' },
+                  { label: 'Orders', value: handoverBrief.stats.active_orders, color: '#D97706' },
+                ].map(stat => (
+                  <View key={stat.label} style={{ backgroundColor: stat.color + '18', borderRadius: 8, padding: '6px 12px', flexDirection: 'row', gap: 4, alignItems: 'center' }}>
+                    <Text style={{ fontSize: 16, fontWeight: '800', color: stat.color }}>{stat.value}</Text>
+                    <Text style={{ fontSize: 11, color: stat.color }}>{stat.label}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <Text style={{ fontSize: 13, color: C.text, lineHeight: 22 }}>{handoverBrief.brief}</Text>
+              {handoverBrief.stats?.watch_rooms?.length > 0 && (
+                <View style={{ marginTop: 12, padding: 10, backgroundColor: '#EF444418', borderRadius: 8 }}>
+                  <Text style={{ fontSize: 11, fontWeight: '700', color: '#EF4444', marginBottom: 4 }}>⚠ WATCH ROOMS</Text>
+                  <Text style={{ fontSize: 12, color: C.text }}>{handoverBrief.stats.watch_rooms.join(', ')}</Text>
+                </View>
+              )}
+            </ScrollView>
+            <TouchableOpacity
+              onPress={() => setShowHandover(false)}
+              style={{ marginTop: 16, backgroundColor: C.primary, borderRadius: 10, padding: 12, alignItems: 'center' }}
+            >
+              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>Got it — Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
     </View>
   )
 }

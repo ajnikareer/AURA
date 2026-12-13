@@ -234,6 +234,92 @@ async def get_guest_requests(
     return {"orders": orders, "tickets": tickets}
 
 
+class SessionSummaryRequest(BaseModel):
+    hotel_id:   str = "demo-hotel"
+    room_id:    str = "101"
+    session_id: Optional[str] = None
+
+
+@router.post("/api/guest/session-summary")
+async def generate_session_summary(req: SessionSummaryRequest):
+    """
+    Generate AI sentiment + summary for a completed guest session.
+    Called after session ends (or on-demand from Admin).
+    Persists result to Firestore sessions subcollection.
+    """
+    import re as _re
+    hotel_id   = req.hotel_id
+    room_id    = req.room_id
+    session_id = req.session_id
+
+    # Use the already-imported google-genai SDK (new unified SDK)
+    ss_client = genai.Client(api_key=os.environ.get("GOOGLE_API_KEY", ""))
+
+    # Fetch session's orders and tickets for context
+    orders_ref  = db.collection('hotels').document(hotel_id).collection('orders')
+    tickets_ref = db.collection('hotels').document(hotel_id).collection('tickets')
+
+    if session_id:
+        orders  = [d.to_dict() for d in orders_ref.where('session_id', '==', session_id).stream()]
+        tickets = [d.to_dict() for d in tickets_ref.where('session_id', '==', session_id).stream()]
+    else:
+        orders  = [d.to_dict() for d in orders_ref.where('room_id', '==', str(room_id)).limit(10).stream()]
+        tickets = [d.to_dict() for d in tickets_ref.where('room_id', '==', str(room_id)).limit(10).stream()]
+
+    guest_name = 'Guest'
+    if orders:
+        guest_name = orders[0].get('guest_name') or guest_name
+    elif tickets:
+        guest_name = tickets[0].get('guest_name') or guest_name
+
+    context_lines = []
+    for o in orders[:5]:
+        items_str = ', '.join(f"{i.get('name', '?')} x{i.get('quantity',1)}" for i in o.get('items', []))
+        context_lines.append(f"- Food order: {items_str} (status: {o.get('status', '?')})")
+    for t in tickets[:5]:
+        context_lines.append(f"- Request: {t.get('issue_type', t.get('type', '?'))} — {t.get('description', '')[:60]} (status: {t.get('status', '?')})")
+
+    if not context_lines:
+        context_lines = ['- No interactions recorded this session.']
+
+    prompt = (
+        "You are the AURA hotel AI. Analyse this hotel guest session and return ONLY valid JSON (no markdown).\n\n"
+        f"Guest: {guest_name}, Room {room_id}\n"
+        "Session interactions:\n"
+        + "\n".join(context_lines) +
+        '\n\nReturn exactly this JSON structure:\n'
+        '{"sentiment": "Positive" or "Neutral" or "Frustrated", '
+        '"summary": "One sentence summary of what the guest needed", '
+        '"unresolved_issues": ["list of any unresolved requests, or empty array"]}'
+    )
+
+    try:
+        resp = ss_client.models.generate_content(
+            model='gemini-3.5-flash-lite',
+            contents=prompt,
+            config=types.GenerateContentConfig(temperature=0.1, max_output_tokens=256),
+        )
+        raw = resp.text.strip()
+        raw = _re.sub(r'^```(?:json)?\s*', '', raw)
+        raw = _re.sub(r'\s*```$', '', raw)
+        result = json.loads(raw)
+    except Exception:
+        result = {'sentiment': 'Neutral', 'summary': f'Session with {guest_name}', 'unresolved_issues': []}
+
+    # Persist to Firestore
+    if session_id:
+        sess_ref = (db.collection('hotels').document(hotel_id)
+                      .collection('rooms').document(str(room_id))
+                      .collection('sessions').document(session_id))
+        sess_ref.set({
+            'sentiment':         result.get('sentiment'),
+            'summary':           result.get('summary'),
+            'unresolved_issues': result.get('unresolved_issues', []),
+        }, merge=True)
+
+    return {'success': True, 'room_id': str(room_id), 'session_id': session_id, **result}
+
+
 CACHE_TTL_SECONDS = 300  # 5-minute TTL for hotel config, menu, and staff
 
 _config_cache: dict[str, tuple[float, dict]] = {}
@@ -877,6 +963,7 @@ async def execute_tool(name: str, args: dict, hotel_id: str, room_id: str, sessi
             ticket_data = {
                 'type':          'room_dining',
                 'issue_type':    'room_dining',
+                'department':    'f&b',
                 'description':   items_desc or f'Room dining order {order_id}',
                 'items':         items_list,
                 'room_number':   room_id,
@@ -976,14 +1063,18 @@ async def execute_tool(name: str, args: dict, hotel_id: str, room_id: str, sessi
                 pass  # If conflict check fails, proceed (graceful degradation)
             booking_ref = db.collection('hotels').document(hotel_id).collection('spa_bookings').document()
             booking_ref.set({
-                'room_number': room_id,
-                'treatment':   args.get('treatment'),
-                'date':        requested_date,
-                'time':        requested_time,
-                'status':      'confirmed',
-                'created_at':  firestore.SERVER_TIMESTAMP,
-                'session_id':  (session_state or {}).get('session_id'),
-                'guest_name':  (session_state or {}).get('guest_name'),
+                'room_number':   room_id,
+                'room_id':       room_id,
+                'service_name':  args.get('treatment'),
+                'treatment':     args.get('treatment'),
+                'date':          requested_date,
+                'time':          requested_time,
+                'price':         args.get('price', 0),
+                'department':    'spa',
+                'status':        'confirmed',
+                'created_at':    firestore.SERVER_TIMESTAMP,
+                'session_id':    (session_state or {}).get('session_id'),
+                'guest_name':    (session_state or {}).get('guest_name'),
             })
             return {
                 'success': True, 'booking_id': booking_ref.id,
@@ -1032,12 +1123,33 @@ async def execute_tool(name: str, args: dict, hotel_id: str, room_id: str, sessi
                 'complaint':       'front_desk',
                 'other':           'housekeeping',
             }
-            assigned_name, assigned_id = _auto_assign_staff(hotel_id, DEPT_MAP.get(issue_type, 'housekeeping'))
+
+            # Smart department classification for ambiguous/other requests
+            description_text = args.get('description', '').lower()
+            if issue_type == 'other' or issue_type not in DEPT_MAP:
+                MAINTENANCE_KW = ['ac', 'air condition', 'heater', 'plumbing', 'leak', 'electrical', 'broken', 'repair', 'tv', 'wifi', 'internet', 'power', 'light', 'bulb', 'fridge', 'fan']
+                CONCIERGE_KW   = ['taxi', 'cab', 'car', 'airport', 'luggage', 'wake up', 'wake-up', 'laundry', 'ironing', 'booking', 'reservation', 'ticket']
+                SECURITY_KW    = ['security', 'theft', 'stolen', 'noise', 'fight', 'unsafe', 'intruder', 'danger']
+                FRONT_DESK_KW  = ['checkout', 'check out', 'bill', 'invoice', 'payment', 'extension', 'check in', 'upgrade']
+                if any(k in description_text for k in MAINTENANCE_KW):
+                    issue_type = 'maintenance'
+                elif any(k in description_text for k in CONCIERGE_KW):
+                    issue_type = 'concierge'
+                elif any(k in description_text for k in SECURITY_KW):
+                    issue_type = 'security'
+                elif any(k in description_text for k in FRONT_DESK_KW):
+                    issue_type = 'front_desk'
+                else:
+                    issue_type = 'housekeeping'
+
+            department = DEPT_MAP.get(issue_type, issue_type)
+            assigned_name, assigned_id = _auto_assign_staff(hotel_id, department)
 
             ticket_ref = db.collection('hotels').document(hotel_id).collection('tickets').document()
             ticket_data = {
                 'type':        issue_type,
                 'issue_type':  issue_type,
+                'department':  department,
                 'description': args.get('description', ''),
                 'priority':    args.get('priority', 'medium'),
                 'room_number': room_id,
@@ -1255,6 +1367,7 @@ async def execute_tool(name: str, args: dict, hotel_id: str, room_id: str, sessi
             ticket_data = {
                 'type':           svc_type,
                 'issue_type':     svc_type,
+                'department':     dept,
                 'description':    desc,
                 'scheduled_time': sched,
                 'room_number':    room_id,
@@ -1298,6 +1411,74 @@ async def execute_tool(name: str, args: dict, hotel_id: str, room_id: str, sessi
                 'success': True,
                 'dnd': enabled,
                 'message': f"Do Not Disturb is now {'ON' if enabled else 'OFF'} for Room {room_id}.",
+            }
+
+        elif name == 'get_bill_preview':
+            # Fetch all food orders for this room
+            orders_ref = db.collection('hotels').document(hotel_id).collection('orders')
+            order_docs = orders_ref.where('room_id', '==', str(room_id)).stream()
+
+            bill_items = []
+            grand_total = 0
+
+            for od in order_docs:
+                o = od.to_dict()
+                status = o.get('status', '')
+                if status in ('cancelled',):
+                    continue
+                for item in o.get('items', []):
+                    name_i  = item.get('name', 'Item')
+                    qty     = int(item.get('quantity', 1))
+                    price   = float(item.get('price', 0))
+                    subtotal = qty * price
+                    grand_total += subtotal
+                    bill_items.append({
+                        'category': 'Room Dining',
+                        'name':     f"{name_i} × {qty}",
+                        'amount':   subtotal,
+                    })
+
+            # Fetch spa bookings
+            spa_ref = db.collection('hotels').document(hotel_id).collection('spa_bookings')
+            spa_docs = spa_ref.where('room_id', '==', str(room_id)).stream()
+            for sd in spa_docs:
+                sv = sd.to_dict()
+                if sv.get('status') in ('cancelled',):
+                    continue
+                svc_name = sv.get('service_name', 'Spa Service')
+                price    = float(sv.get('price', 0))
+                grand_total += price
+                bill_items.append({
+                    'category': 'Spa & Wellness',
+                    'name':     svc_name,
+                    'amount':   price,
+                })
+
+            # Build voice-readable summary
+            if not bill_items:
+                voice_summary = f"You have no charges on Room {room_id} so far."
+            else:
+                lines = [f"{it['name']} — ₹{int(it['amount'])}" for it in bill_items]
+                voice_summary = (
+                    f"Here's your bill for Room {room_id}: "
+                    + ", ".join(lines)
+                    + f". Your total so far is ₹{int(grand_total)}."
+                )
+
+            return {
+                'success': True,
+                'room_id': str(room_id),
+                'items':   bill_items,
+                'total':   grand_total,
+                'message': voice_summary,
+                '_widget': {
+                    'type': 'bill_preview',
+                    'bill': {
+                        'room':  str(room_id),
+                        'items': bill_items,
+                        'total': grand_total,
+                    }
+                }
             }
 
     except Exception as e:
